@@ -238,6 +238,13 @@ def verify_record_hash(record_path):
         reason = exc.reason if isinstance(exc, CanonicalizationError) else "invalid_unicode"
         return False, f"Invalid JSON: {record_path} -> {reason}"
 
+    return verify_record_payload_hash(record, record_path)
+
+
+def verify_record_payload_hash(
+    record: object, record_path: str | Path
+) -> tuple[bool, str]:
+    """Verify the content hash of one already parsed record."""
     if not isinstance(record, dict):
         return False, f"Record JSON must be an object: {record_path}"
 

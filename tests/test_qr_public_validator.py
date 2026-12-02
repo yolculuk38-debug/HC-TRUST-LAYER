@@ -176,24 +176,40 @@ def test_combined_duplicate_record_id(tmp_path):
     assert result["local_validator"] is None
 
 
-def test_combined_result_reuses_only_one_local_record_lookup(monkeypatch, tmp_path):
+def test_combined_result_reads_one_record_for_lookup_schema_hash_and_bridge(monkeypatch, tmp_path):
     from hc_runtime import public_validator_lookup
 
-    record_id = "HC-SINGLE-LOOKUP-2026-0001"
-    record = write_record(tmp_path / "records/pending/one.json", record_id)
+    record_id = "HC-SINGLELOOKUP-2026-0001"
+    record_path = tmp_path / "records/pending/one.json"
+    record = write_record(record_path, record_id)
+    record.update(schema_version="hc-record-v1", content_hash_profile="hc-content-sha256-v2")
+    record_path.write_text(json.dumps(record), encoding="utf-8")
+    schema_path = tmp_path / "schema/record-v1.schema.json"
+    schema_path.parent.mkdir()
+    schema_path.write_bytes((ROOT / "schema/record-v1.schema.json").read_bytes())
     payload = bridge_payload(record_id, record["content_hash"])
     scan = public_validator_lookup._iter_allowed_json_paths
-    calls = []
+    open_path = Path.open
+    scanned_roots = []
+    record_reads = []
 
     def track_scan(root):
-        calls.append(root)
+        scanned_roots.append(root)
         return scan(root)
 
+    def track_open(path, *args, **kwargs):
+        if path == record_path:
+            record_reads.append(path)
+        return open_path(path, *args, **kwargs)
+
     monkeypatch.setattr(public_validator_lookup, "_iter_allowed_json_paths", track_scan)
+    monkeypatch.setattr(Path, "open", track_open)
     result = run_qr_public_validator(json.dumps(payload), repo_root=tmp_path)
-    assert calls == [tmp_path.resolve()]
+    assert scanned_roots == [tmp_path.resolve()]
+    assert record_reads == [record_path]
     assert result["status"] == "qr_record_validated"
-    assert result["local_validator"]["record_id"] == record_id
+    assert result["local_validator"]["schema_validation"]["status"] == "pass"
+    assert result["local_validator"]["hash_validation"]["status"] == "pass"
 
 
 def test_combined_no_network_calls(monkeypatch, tmp_path):
