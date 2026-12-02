@@ -170,7 +170,7 @@ Repository state awareness includes:
 
 - current branch and changed files;
 - open or recently changed project-control records when available;
-- active work registry entries;
+- open GitHub issues and pull requests;
 - decision registry entries;
 - current validation outputs;
 - known stale context indicators.

@@ -11,9 +11,8 @@ from hc_runtime.contracts.decision_engine import TrustState, TrustStateDecisionE
 from hc_runtime.events import RuntimeEventStore
 from hc_runtime.contracts.redaction import redact_public_payload, redact_secret_like_text
 from hc_trust.hashing import (
-    CONTENT_HASH_PROFILE_FIELD,
     ContentHashError,
-    calculate_content_hash,
+    calculate_record_content_hash,
 )
 from hc_trust.verification import validate_record_payload
 
@@ -117,13 +116,7 @@ class ValidatorPipeline:
             return result
 
         try:
-            if CONTENT_HASH_PROFILE_FIELD in record_snapshot:
-                calculated_hash = calculate_content_hash(
-                    record_snapshot["content"],
-                    record_snapshot[CONTENT_HASH_PROFILE_FIELD],
-                )
-            else:
-                calculated_hash = calculate_content_hash(record_snapshot["content"])
+            calculated_hash = calculate_record_content_hash(record_snapshot)
         except ContentHashError as exc:
             result["lookup_status"] = "hash_unverifiable"
             warnings.append(

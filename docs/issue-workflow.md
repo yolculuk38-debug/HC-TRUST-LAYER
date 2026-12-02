@@ -174,7 +174,6 @@ Before opening an issue, check for duplicates and existing repository evidence:
 - [`docs/capability-status.md`](capability-status.md)
 - [`docs/implementation-map.md`](implementation-map.md)
 - [`docs/project-control/task-ledger.md`](project-control/task-ledger.md)
-- [`docs/project-control/active-work-registry.md`](project-control/active-work-registry.md)
 
 If you find related work, link it in the new issue and explain what is different. If the existing record already resolves the question, avoid opening a duplicate issue.
 
@@ -250,7 +249,6 @@ Also avoid implying complete dispute automation, live federation guarantees, cry
 - [`docs/capability-status.md`](capability-status.md)
 - [`docs/implementation-map.md`](implementation-map.md)
 - [`docs/project-control/task-ledger.md`](project-control/task-ledger.md)
-- [`docs/project-control/active-work-registry.md`](project-control/active-work-registry.md)
 - [`docs/verification-map.md`](verification-map.md)
 - [`docs/protocol-graph-index.md`](protocol-graph-index.md)
 - [`docs/trust-kernel-index.md`](trust-kernel-index.md)

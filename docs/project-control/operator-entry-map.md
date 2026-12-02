@@ -43,7 +43,6 @@ E. complete branch-list triage and candidate cleanup — #1210 recorded 76 verif
 1. Current project state: [`docs/project-control/project-state.md`](project-state.md)
 2. Current work: [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 3. Completed and do-not-repeat work: [`docs/project-control/task-ledger.md`](task-ledger.md)
-4. Active shift coordination: [`docs/project-control/active-work-registry.md`](active-work-registry.md)
 5. Navigation map and protected areas: [`docs/project-control/operator-entry-map.md`](operator-entry-map.md)
 6. Repository structure triage: [`docs/project-control/repository-structure-triage-2026-06-16.md`](repository-structure-triage-2026-06-16.md)
 7. Repository index chain: [`docs/project-control/repository-index-chain-2026-06-16.md`](repository-index-chain-2026-06-16.md)

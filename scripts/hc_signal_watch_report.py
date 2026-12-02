@@ -192,15 +192,6 @@ def _policy_status(repo_root: Path) -> dict[str, Any]:
     }
 
 
-def _registry_status(repo_root: Path) -> dict[str, Any]:
-    path = repo_root / "docs/project-control/active-work-registry.md"
-    return {
-        "path": path.relative_to(repo_root).as_posix(),
-        "present": path.exists(),
-        "links_policy": WATCH_POLICY_PATH.as_posix() in _read_text(path),
-    }
-
-
 def _load_signals(path: Path | None) -> list[SignalInput]:
     if path is None:
         return []
@@ -319,7 +310,6 @@ def build_report(
         "approval_authority": False,
         "merge_authority": False,
         "policy": _policy_status(repo_root),
-        "active_work_registry": _registry_status(repo_root),
         "dependabot": _dependabot_status(repo_root),
         "mandatory_live_checks": [
             "repo-wide open PR search: repo:yolculuk38-debug/HC-TRUST-LAYER is:pr is:open",
@@ -341,8 +331,6 @@ def build_report(
         report["evidence_gaps"].append("Dependabot configuration file is missing.")
     if not report["policy"]["present"]:
         report["evidence_gaps"].append("GitHub Signal Watch policy file is missing.")
-    if not report["active_work_registry"]["links_policy"]:
-        report["evidence_gaps"].append("Active Work Registry does not link the GitHub Signal Watch policy.")
 
     return report
 
@@ -372,7 +360,6 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Local readiness checks",
         "",
         f"- policy_present={_markdown_bool(report['policy']['present'])}",
-        f"- registry_links_policy={_markdown_bool(report['active_work_registry']['links_policy'])}",
         f"- dependabot_present={_markdown_bool(report['dependabot']['present'])}",
         f"- github_actions_weekly={_markdown_bool(report['dependabot']['github_actions_weekly'])}",
         f"- pip_weekly={_markdown_bool(report['dependabot']['pip_weekly'])}",

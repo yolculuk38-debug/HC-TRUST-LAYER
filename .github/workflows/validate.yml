@@ -116,9 +116,6 @@ jobs:
           tests/test_refactor_contracts.py
           tests/runtime
 
-      - name: Run explicit runtime/API contract subset
-        run: PYTHONPATH=src pytest -q tests/runtime tests/test_hc_runtime_response_contracts.py
-
       - name: Run legacy proof declaration regressions
         run: >-
           PYTHONPATH=src pytest -q
@@ -167,3 +164,6 @@ jobs:
           tests/test_trust_passport.py
           tests/test_trust_graph_passport_integration.py
           tests/test_qr_passport_integration.py
+          tests/test_verification_api.py
+          tests/test_verification_orchestrator.py
+          tests/test_federation_sync.py

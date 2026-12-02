@@ -1,7 +1,7 @@
 from verification_api import VerificationDecision, build_verification_response
 
 
-def test_verified_response():
+def test_positive_declarations_do_not_grant_trust():
     result = build_verification_response(
         "HC-2026-0001",
         {
@@ -15,24 +15,9 @@ def test_verified_response():
         checked_at="2026-05-21T00:00:00Z",
     )
 
-    assert result["decision"] == VerificationDecision.VERIFIED
-    assert result["trusted"] is True
-
-
-def test_partial_response():
-    result = build_verification_response(
-        "HC-2026-0001",
-        {
-            "hash": True,
-            "qr": True,
-            "consensus": True,
-            "trust_score": 70,
-        },
-        checked_at="2026-05-21T00:00:00Z",
-    )
-
     assert result["decision"] == VerificationDecision.PARTIAL
     assert result["trusted"] is False
+    assert result["signals"]["signals_verified"] is False
 
 
 def test_untrusted_missing_hash():

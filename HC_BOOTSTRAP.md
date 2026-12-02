@@ -24,7 +24,6 @@ For a fast HC:// handoff use this path before proposing work. It is advisory onl
 1. Read [`docs/project-control/project-state.md`](docs/project-control/project-state.md) for current project state.
 2. Check [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
 3. Read [`docs/project-control/task-ledger.md`](docs/project-control/task-ledger.md) for completed work and do-not-repeat boundaries.
-4. Use [`docs/project-control/active-work-registry.md`](docs/project-control/active-work-registry.md) only as an advisory shift snapshot when needed.
 5. Use [`docs/project-control/operator-entry-map.md`](docs/project-control/operator-entry-map.md) for navigation and protected-area reminders.
 
 Do not repeat #811, #813, #814, #815, or assistant-console rotation work unless new repository evidence appears. Do not modify protected areas, workflows, runtime code, tests, schemas, validators, records, generated artifacts, federation, signatures, policy, trust-kernel indexes, or governance-enforcement behavior from this navigation path.

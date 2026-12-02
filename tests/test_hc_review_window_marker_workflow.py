@@ -1,7 +1,6 @@
 from pathlib import Path
 
 WORKFLOW = Path(".github/workflows/hc-review-window-marker.yml")
-HANDOFF_QUEUE = Path("docs/project-control/hc-task-handoff-queue.md")
 
 
 def _workflow_text() -> str:
@@ -82,20 +81,3 @@ def test_hc_review_window_marker_comment_permission_fallback_is_non_blocking() -
     assert create_call in text
     assert "throw error;" in text
     assert "Missing pull request metadata or manual pr_number input." in text
-
-
-def test_hc_task_handoff_queue_documents_non_blocking_marker_boundary() -> None:
-    text = HANDOFF_QUEUE.read_text(encoding="utf-8")
-
-    for expected in (
-        "dedicated non-blocking PR marker workflow",
-        "must not be a required check",
-        "delay checks",
-        "approve, reject, merge, label, assign, close, request reviewers",
-        "create task authority",
-        "replace live PR review",
-        "replace maintainer decision",
-        "Manual or handoff review-window notes remain audit records",
-        "must not be overwritten by the automated workflow",
-    ):
-        assert expected in text

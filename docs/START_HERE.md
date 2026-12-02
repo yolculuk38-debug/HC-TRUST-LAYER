@@ -11,7 +11,6 @@ Use this short path when taking over an HC:// operating-layer shift. It is advis
 1. Confirm current state in [`docs/project-control/project-state.md`](project-control/project-state.md).
 2. Check [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
 3. Check completed and do-not-repeat work in [`docs/project-control/task-ledger.md`](project-control/task-ledger.md).
-4. Use [`docs/project-control/active-work-registry.md`](project-control/active-work-registry.md) only for advisory shift coordination.
 5. Use [`docs/project-control/operator-entry-map.md`](project-control/operator-entry-map.md) as the navigation map.
 
 Do not repeat #811, #813, #814, #815, or assistant-console rotation work unless new repository evidence appears. Protected areas remain `schema/**`, `validators/**`, `records/**`, `signatures/**`, `federation/**`, `policy/**`, `canonical/**`, `.github/workflows/**`, generated artifacts, trust-kernel indexes, and governance-enforcement surfaces unless explicitly authorized and human-reviewed.

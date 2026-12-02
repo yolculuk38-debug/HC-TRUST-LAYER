@@ -256,7 +256,6 @@ Guardrails:
 - `docs/project-control/hc-constitutional-layer.md`
 - `docs/project-control/project-state.md`
 - `docs/project-control/task-ledger.md`
-- `docs/project-control/active-work-registry.md`
 - `docs/project-control/decision-registry.md`
 - `docs/project-control/hc-guide-bot-readiness.md`
 - `docs/project-control/hc-control-bot.md`

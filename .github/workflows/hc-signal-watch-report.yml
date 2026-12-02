@@ -19,7 +19,6 @@ on:
       - "docs/project-control/github-signal-watch-console-issue-binding.md"
       - "docs/project-control/github-signal-watch-same-repo-console-mode.md"
       - "docs/project-control/github-signal-watch-operator-quickstart.md"
-      - "docs/project-control/active-work-registry.md"
       - ".github/dependabot.yml"
 
 permissions:

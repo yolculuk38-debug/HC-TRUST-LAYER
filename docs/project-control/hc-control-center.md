@@ -59,9 +59,8 @@ Before claiming a task is complete, collect and report at least:
 6. [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 7. `docs/project-control/repository-index-chain-2026-06-16.md`
 8. `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`
-9. `docs/project-control/active-work-registry.md`
-10. `docs/project-control/shift-change-checklist.md`
-11. `hc_context` files only after markdown project-control docs, and only as advisory agent context.
+9. `docs/project-control/shift-change-checklist.md`
+10. `hc_context` files only after markdown project-control docs, and only as advisory agent context.
 
 ## Relationship Map
 
@@ -72,7 +71,6 @@ Before claiming a task is complete, collect and report at least:
 - [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls): priority-ordered safe next work; current entries remain advisory unless explicitly authorized otherwise.
 - `docs/project-control/repository-index-chain-2026-06-16.md`: cleanup purpose-index and inventory-pass navigation chain.
 - `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`: cleanup phase 1 completion checkpoint and phase 2 limits.
-- `docs/project-control/active-work-registry.md`: advisory shift-level coordination snapshot; it does not replace Project State, Task Ledger, or Next Actions.
 - `hc_context`: advisory machine-readable agent context that may lag behind markdown docs, merged files, checks, PR records, or human review decisions.
 - HC Guide Bot: future advisory orientation assistant that should summarize repository evidence, surface gaps, and avoid approval, merge, governance-enforcement, security-validation, or truth-finality claims.
 

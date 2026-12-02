@@ -71,6 +71,13 @@ def calculate_qr_payload_hash(payload):
     return hashlib.sha256(canonical_bytes).hexdigest()
 
 
+def calculate_record_content_hash(record):
+    """Apply the declared record hash profile, preserving absence as legacy text."""
+    return calculate_content_hash(
+        record["content"], record.get(CONTENT_HASH_PROFILE_FIELD, _CONTENT_HASH_PROFILE_ABSENT)
+    )
+
+
 __all__ = [
     "CONTENT_HASH_PROFILE_FIELD",
     "DIGEST_ALGORITHM",
@@ -80,5 +87,6 @@ __all__ = [
     "ContentHashError",
     "calculate_content_hash",
     "calculate_qr_payload_hash",
+    "calculate_record_content_hash",
     "calculate_sha256",
 ]
