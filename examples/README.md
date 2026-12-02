@@ -14,6 +14,7 @@ The files in this directory are demonstration records only.
 - Multi-model confirmations
 - Human witness records
 - Verification examples
+- [Offline TRACE cross-format benchmark](trace-cross-format/README.md)
 - Timeline-linked records
 
 ---
