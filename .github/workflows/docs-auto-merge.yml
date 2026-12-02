@@ -80,4 +80,4 @@ jobs:
             core.info(`Changed files: ${changedFiles.length ? changedFiles.join(', ') : '(none reported)'}`);
             core.info(`Changed scope / review classification: ${classification}`);
             core.info('Human review required.');
-            core.info('Human merge required.');
+            core.info('Human merge required outside the Dependabot patch exception.');

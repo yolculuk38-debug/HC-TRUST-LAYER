@@ -35,6 +35,6 @@ jobs:
         run: |
           echo "Labels: $LABELS"
           echo "Draft: $IS_DRAFT"
-          echo "Automatic merge is disabled by HC governance."
+          echo "This workflow is report-only; see docs/security/dependency-update-policy.md for the limited Dependabot patch exception."
           echo "Human review required."
-          echo "Human merge required."
+          echo "Human merge required outside the Dependabot patch exception."

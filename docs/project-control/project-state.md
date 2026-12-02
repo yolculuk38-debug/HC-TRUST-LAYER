@@ -9,7 +9,6 @@ This file is the factory general status report / shift handoff summary. It summa
 Shared factory model:
 
 - `project-state.md` = factory general status report
-- `next-actions.md` = short shift board
 - `task-ledger.md` = phase/milestone ledger
 - GitHub PR history = detailed work record
 - Issues = work orders when needed
@@ -31,9 +30,9 @@ Operating boundaries remain: `advisory_only=true`, `public_safe=true`, `truth_gu
 
 ## Cleanup navigation status
 
-The #993 repository cleanup audit is the cleanup source-of-truth: [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md). Use [`repository-index-chain-2026-06-16.md`](repository-index-chain-2026-06-16.md) for the completed purpose-index and inventory pass chain, [`repository-cleanup-phase1-checkpoint-2026-06-16.md`](repository-cleanup-phase1-checkpoint-2026-06-16.md) for phase 1 completion, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete remote branch snapshot, [`next-actions.md`](next-actions.md) for active shift work, this file for current project state, [`task-ledger.md`](task-ledger.md) for milestone history, and GitHub PR history for detailed completed PR history. Cleanup candidates are advisory only; they are not permission to delete files, close issues, delete branches, disable workflows, move files, rename files, archive files, or change repository authority.
+The #993 repository cleanup audit is the cleanup source-of-truth: [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md). Use [`repository-index-chain-2026-06-16.md`](repository-index-chain-2026-06-16.md) for the completed purpose-index and inventory pass chain, [`repository-cleanup-phase1-checkpoint-2026-06-16.md`](repository-cleanup-phase1-checkpoint-2026-06-16.md) for phase 1 completion, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete remote branch snapshot, this file for current project state, [`task-ledger.md`](task-ledger.md) for milestone history, and GitHub PR history for detailed completed PR history. Cleanup candidates are advisory only; they are not permission to delete files, close issues, delete branches, disable workflows, move files, rename files, archive files, or change repository authority.
 
-Cleanup sequence status: A. docs navigation cleanup was completed by #994; B. report-only test duplicate inventory was completed by #995; C. report-only workflow cleanup recommendation was completed by #996; D. the current open issues are intentional operator surfaces—#812 HC Assistant Console v2, #1082 HC Signal Watch Console, and #1109 HC Mission Control / Active Task Queue—and are not cleanup candidates; E. #1210 published the complete 2026-07-22 branch inventory and synchronized operator state; F. after a fresh exact-tip gate and explicit human approval, the recorded #1211 operation deleted all 76 verified stale candidates and preserved all 36 hold branches. The execution record does not authorize deletion of the held branches or any later branch.
+Cleanup sequence status: A. docs navigation cleanup was completed by #994; B. report-only test duplicate inventory was completed by #995; C. report-only workflow cleanup recommendation was completed by #996; D. the three operator issues were classified by purpose; E. #1210 published the complete 2026-07-22 branch inventory and synchronized operator state; F. after a fresh exact-tip gate and explicit human approval, the recorded #1211 operation deleted all 76 verified stale candidates and preserved all 36 hold branches. The execution record does not authorize deletion of the held branches or any later branch.
 
 Repository cleanup phase 1 mapping is completed and recorded by [`repository-cleanup-phase1-checkpoint-2026-06-16.md`](repository-cleanup-phase1-checkpoint-2026-06-16.md). Phase 1 completed mapping and inventory anchors only; it did not approve file moves, deletions, branch deletion, workflow changes, authority-boundary changes, or protected-path work.
 
@@ -195,7 +194,7 @@ The `v0.1.0` tag remains the initial protected protocol infrastructure and relea
 ## Recent completed assistant-console maintenance
 
 - #811 recorded the assistant console rotation plan as completed operating-layer planning evidence.
-- #812 is the active HC Assistant Console v2 reference for current assistant-console work.
+- #812 is the historical HC Assistant Console v2 record.
 - #763 is closed and retained only as the historical first smoke-test trail.
 - #813 synchronized `/hc status`, command tests, and active-console documentation references with #812 as active.
 - #814 synchronized the assistant listener smoke-test checklist with the current rotation state.
@@ -231,7 +230,7 @@ The public landing / public surface line is completed through #1161, #1162, #116
 
 - Keep onboarding, navigation, and project-control documents synchronized with current repository state.
 - Use `remote-branch-inventory-2026-07-22.md` as the branch snapshot. Its 76 candidates are not deletion authority; preserve all 36 hold branches and re-run the gate before any later batch.
-- Keep #812, #1082, and #1109 open for their distinct assistant-console, notification-console, and mission-control roles unless a human maintainer explicitly supersedes them.
+- Keep #1082 as the Signal Watch console.
 - Continue the working verification core in small, reviewable slices.
 - Repository cleanup phase 1 mapping is complete; phase 2 must be small, reversible, evidence-backed, and human-reviewed.
 - First practical layer is local package integrity: manifest + SHA-256 + missing/conflicting evidence + local CLI entry point + sample package.

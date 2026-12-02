@@ -13,8 +13,10 @@ on:
       - 'pyproject.toml'
       - 'requirements.txt'
       - 'scripts/check_canonicalization_vectors.mjs'
+      - 'scripts/merge_dependabot_patch.py'
       - 'docs/verification-viewer.html'
       - '.github/workflows/validate.yml'
+      - '.github/workflows/dependabot-patch-merge.yml'
   pull_request:
     paths:
       - 'records/**'
@@ -24,8 +26,10 @@ on:
       - 'pyproject.toml'
       - 'requirements.txt'
       - 'scripts/check_canonicalization_vectors.mjs'
+      - 'scripts/merge_dependabot_patch.py'
       - 'docs/verification-viewer.html'
       - '.github/workflows/validate.yml'
+      - '.github/workflows/dependabot-patch-merge.yml'
 
 permissions:
   contents: read
@@ -137,6 +141,9 @@ jobs:
           PYTHONPATH=src pytest -q
           tests/test_json_canonicalization.py
           tests/test_cross_language_canonicalization_vectors.py
+
+      - name: Test Dependabot patch merge policy without repository writes
+        run: PYTHONPATH=src pytest -q tests/test_merge_dependabot_patch.py
 
       - name: Run independent ECMAScript and Web Crypto canonicalization vectors
         run: node scripts/check_canonicalization_vectors.mjs

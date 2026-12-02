@@ -15,7 +15,7 @@ Current workflows with explicit write scopes:
 - `auto-hash.yml`: uses `contents: write` to commit generated SHA-256 hash files after verified record changes.
 - `pr-risk-labeler.yml`: uses `pull-requests: write` and `issues: write` to classify PR risk, apply `manual-review`, and remove stale `auto-merge` labels when present. It must never add an `auto-merge` label or enable merge automation.
 - `hc-control-bot-advisory-comment.yml`: uses `issues: write` to post or update a single advisory HC Control Bot PR comment. It checks out the trusted base revision and remains advisory-only.
-- `hc-assistant-command.yml`: uses `issues: write` to post or update advisory `/hc` command responses on issues. It checks out the trusted default branch and remains advisory-only.
+- `dependabot-patch-merge.yml`: uses `contents: write` for the limited [dependency update policy](security/dependency-update-policy.md). It runs trusted `main` code and reads PR evidence without running PR code.
 
 ## 2. Workflows using pull_request_target
 
@@ -32,7 +32,7 @@ Manual review should confirm this workflow does not check out, import, execute, 
 The following workflow categories affect review routing, advisory visibility, merge expectations, or generated artifacts:
 
 - Label and PR routing: `pr-risk-labeler.yml`.
-- Advisory comment output: `hc-control-bot-advisory-comment.yml`, `hc-assistant-command.yml`.
+- Advisory comment output: `hc-control-bot-advisory-comment.yml`.
 - Merge posture reporting: `docs-auto-merge.yml`, `enable-auto-merge.yml`, `safe-auto-merge.yml`, `policy-evaluation.yml`, `governance-preflight.yml`.
 - Generated hash commits: `auto-hash.yml`.
 - Uploaded artifacts: `validate.yml`, `terminology-autofix-suggest.yml`.

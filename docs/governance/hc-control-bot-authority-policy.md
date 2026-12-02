@@ -53,7 +53,7 @@ Trusted sources may include:
 - `AGENTS.md`;
 - `HC_BOOTSTRAP.md`;
 - `CODEOWNERS`;
-- `docs/project-control/next-actions.md`;
+- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls);
 - `docs/project-control/project-state.md`;
 - `docs/project-control/task-ledger.md`;
 - governance policy documents;

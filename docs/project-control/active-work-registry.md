@@ -21,7 +21,7 @@ Use this priority order when registry notes conflict with other evidence:
 3. PR records, commits, review notes, and human review decisions.
 4. `docs/project-control/project-state.md` for current phase and current focus.
 5. `docs/project-control/task-ledger.md` for task history, completed references, closed references, and do-not-repeat notes.
-6. `docs/project-control/next-actions.md` for the priority queue of safe next work.
+6. [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for the priority queue of safe next work.
 7. This Active Work Registry for advisory shift-level coordination only.
 8. `hc_context` files, chat memory, and external summaries as advisory context that may be stale.
 
@@ -34,7 +34,7 @@ Do not use this registry to override Project State, Task Ledger, Next Actions, r
 | Current phase | Repository cleanup phase 1 mapping completed; phase 2 must stay small, reversible, evidence-backed, and human-reviewed. |
 | Current focus | Use `docs/project-control/project-state.md`. |
 | Current active work | Record short advisory entries under Current Work during check-in. |
-| Next work | Use `docs/project-control/next-actions.md`, `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before proposing phase 2 cleanup. |
+| Next work | Use [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls), `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before proposing phase 2 cleanup. |
 | Blocked work | Record shift-visible blockers under Blocked Work; do not treat this as approval routing. |
 | Parked work | Record parked items under Parked Work and cross-check Project State. |
 | Completed references | Use `docs/project-control/task-ledger.md` as the history and do-not-repeat source. |
@@ -62,18 +62,18 @@ Current entries:
 
 ## Next Work
 
-Next Work mirrors only the advisory handoff need for a shift. It does not replace `docs/project-control/next-actions.md`, which remains the priority queue source.
+Next Work mirrors only the advisory handoff need for a shift. Use [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
 
 Recommended entry format:
 
 - Task: `<short task name>`
-  - Priority source: `docs/project-control/next-actions.md`
+  - Priority source: [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
   - Mode: `<mode from request or Next Actions>`
   - Evidence needed before start: `<files, PRs, checks, or reviewer notes>`
 
 Current entries:
 
-- Use `docs/project-control/next-actions.md`, `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before starting the next item.
+- Use [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls), `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before starting the next item.
 
 ## Blocked Work
 
@@ -153,7 +153,7 @@ If an evidence layer is missing, mark it as an evidence gap and avoid completion
 At shift check-in, use this registry to record only the active coordination snapshot:
 
 1. Confirm the current phase and current focus from `docs/project-control/project-state.md`.
-2. Confirm the priority queue from `docs/project-control/next-actions.md`.
+2. Confirm the priority queue from [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls).
 3. Cross-check completed or do-not-repeat work in `docs/project-control/task-ledger.md`.
 4. Confirm repository-wide pull requests, dependency updates, check annotations, and platform signals using `docs/project-control/github-signal-watch-policy.md`.
 5. Add or update a Current Work entry with role, scope, mode, intended files, protected-path assessment, expected checks, and evidence gaps.
@@ -187,7 +187,7 @@ This registry may lag behind repository evidence. When it conflicts with Project
 - `docs/project-control/project-state.md` — current phase and current focus source.
 - `docs/project-control/agent-operating-model.md` — agent operating guidance.
 - `docs/project-control/task-ledger.md` — task history and do-not-repeat source.
-- `docs/project-control/next-actions.md` — safe next-work priority queue.
+- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) — safe next-work priority queue.
 - `docs/project-control/github-signal-watch-policy.md` — repository-wide PR, dependency, platform, code scanning, workflow warning, and community visibility signal triage policy.
 - `docs/project-control/repository-index-chain-2026-06-16.md` — cleanup purpose-index and inventory-pass chain.
 - `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` — cleanup phase 1 completion checkpoint.

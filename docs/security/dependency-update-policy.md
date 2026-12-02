@@ -1,118 +1,44 @@
 # Dependency Update Policy
 
-Status: advisory policy.
+Dependabot proposes Python and GitHub Actions dependency updates on the schedule
+in [the repository configuration](../../.github/dependabot.yml). It does not
+approve pull requests or change verification authority.
 
-This document defines how HC-TRUST-LAYER treats dependency update suggestions from Dependabot and similar tooling.
+## Automatic squash merge
 
-## Purpose
+The [Dependabot patch merge workflow](../../.github/workflows/dependabot-patch-merge.yml)
+runs on the default branch. It can merge one PR per scheduled run without a
+Copilot subscription. It uses GitHub's repository token and the normal protected
+branch merge API.
 
-Dependency update tooling can help keep repository infrastructure current, but it must not become an autonomous trust authority.
+The PR must be open, come from Dependabot in this repository, target current
+`main`, and change only the same patch pin for one of `anyio`, `fastapi`,
+`httpx`, `pydantic` or `pytest` in both dependency declarations. The workflow
+checks the current commit's validation, installed wheel, repository gates and
+CodeQL results. It also checks for unresolved review threads and blocking
+reviews. The merge request pins the reviewed head SHA. The workflow does not
+execute code from the PR, add approvals, or change rulesets.
 
-HC-TRUST-LAYER uses dependency update tooling as an advisory signal only.
+A `manual-review`, `do-not-merge` or `hold` label stops the automation.
+Missing or non-successful checks, stale branches, larger bumps, unlisted
+dependencies, changes to GitHub Actions, and changes to the declarations other
+than the identical patch pin require maintainer attention. If an initial
+Dependabot run lacks CodeQL results, let GitHub finish the analyses or refresh
+the PR with a maintainer; never interpret a neutral result as a pass.
 
-## Current Dependabot scope
+Use the workflow's **Run workflow** option with **dry_run** enabled to inspect
+why an open PR is held without merging it. The workflow log records merge
+results; GitHub's PR timeline is the persistent merge record. Disable this
+workflow in GitHub Actions to pause automatic merges.
 
-Current repository configuration is intentionally minimal:
+GitHub may suppress push-triggered workflows following merges performed with
+its built-in Actions token. This policy therefore requires the complete PR
+checks before merging. A scheduled or manual follow-up scan is separate evidence
+and must not be inferred from the merge.
 
-```text
-package ecosystem: github-actions
-directory: /
-schedule: weekly
-open pull request limit: 5
-```
+## Manual review
 
-This means Dependabot currently watches GitHub Actions dependencies only.
-
-## Authority model
-
-Dependabot may:
-
-- open dependency update pull requests;
-- describe changed dependency versions;
-- provide compatibility or release-note context;
-- request rebase or recreate actions when explicitly instructed by a maintainer.
-
-Dependabot must not be treated as:
-
-- merge authority;
-- release authority;
-- security authority by itself;
-- trust anchor;
-- replacement for human review;
-- replacement for CI or repository governance.
-
-## Review requirements
-
-Every dependency update pull request should be reviewed as a normal repository change.
-
-Maintainers should check:
-
-- changed dependency name;
-- old and new versions;
-- affected workflow or package file;
-- whether protected paths are touched;
-- whether release notes mention breaking changes;
-- whether CI passes;
-- whether HC Control Bot or equivalent advisory checks report path risk;
-- whether the change affects runtime, validation, governance, records, signing, federation, policy, or generated artifacts.
-
-## Auto-merge boundary
-
-Auto-merge should remain disabled by default for dependency updates.
-
-A dependency update may be merged only after human maintainer review.
-
-This is especially important for:
-
-- GitHub Actions runtime changes;
-- Python dependency changes;
-- security-sensitive packages;
-- validation or schema-adjacent packages;
-- workflow permission changes;
-- generated artifact tooling.
-
-## Python dependency updates
-
-Python dependency updates are not currently enabled in `.github/dependabot.yml`.
-
-Before enabling Python dependency monitoring, the repository should define:
-
-- target files to monitor;
-- update cadence;
-- whether security-only updates should be separated from routine updates;
-- test requirements;
-- review boundaries for runtime/API behavior;
-- maximum open pull request limits.
-
-## Python declaration consistency
-
-Before Python dependency monitoring is expanded, maintainers should review the current declaration reports:
-
-```text
-docs/security/python-dependency-monitoring-readiness.md
-docs/security/python-dependency-declaration-review.md
-```
-
-Future Python dependency pull requests should confirm that both dependency declaration locations were checked and that duplicated versions remain aligned when applicable.
-
-This protects the project from drift between CI installation behavior and package metadata.
-
-## Safe operating rule
-
-For HC-TRUST-LAYER, dependency tooling should follow this sequence:
-
-```text
-Dependency tool proposes.
-CI tests.
-Advisory bots report.
-Human maintainer reviews.
-Human maintainer merges or rejects.
-```
-
-## Final boundary
-
-Dependency freshness is useful.
-
-Dependency freshness is not proof of safety.
-
-Trust the record, not the narrative.
+Check both pin declarations, upstream release notes, CI and the actual changed
+files. Review changes to workflow code, verification, signing, schema or
+governance independently. Preserve required checks, review threads and the
+maintainer's authority over all other changes.

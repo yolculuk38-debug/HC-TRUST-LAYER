@@ -22,14 +22,14 @@ Repository cleanup phase 1 mapping is completed. Phase 2 cleanup must stay small
 ## Active Focus
 
 - Use `docs/project-control/project-state.md` for current phase and focus.
-- Use `docs/project-control/next-actions.md` for the active safe next-work queue.
+- Use [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for the active safe next-work queue.
 - Use `docs/project-control/repository-index-chain-2026-06-16.md` before proposing repository structure work.
 - Use `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` to confirm phase 1 completion and phase 2 limits.
 - Keep protected-path, workflow, runtime, schema, validator, record, policy, federation, signing, canonical, QR/hash, and authority-changing work parked unless explicitly authorized and validated.
 
 ## Next Safe Action
 
-Read `docs/project-control/next-actions.md`, `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`. Start only with small documentation-first, evidence-backed, human-reviewed follow-up unless an authorized reviewer explicitly changes the mode.
+Read [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls), `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`. Start only with small documentation-first, evidence-backed, human-reviewed follow-up unless an authorized reviewer explicitly changes the mode.
 
 ## Protected Path Reminder
 
@@ -56,7 +56,7 @@ Before claiming a task is complete, collect and report at least:
 3. `docs/project-control/project-state.md`
 4. `docs/project-control/agent-operating-model.md`
 5. `docs/project-control/task-ledger.md`
-6. `docs/project-control/next-actions.md`
+6. [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 7. `docs/project-control/repository-index-chain-2026-06-16.md`
 8. `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`
 9. `docs/project-control/active-work-registry.md`
@@ -69,7 +69,7 @@ Before claiming a task is complete, collect and report at least:
 - `HC_BOOTSTRAP.md`: first operational bootstrap checklist for repository-native handoff and evidence expectations.
 - `docs/project-control/project-state.md`: current phase, active focus, parked work, protected-path reminder, and source-of-truth priority.
 - `docs/project-control/task-ledger.md`: task history, completed or closed PR references, task barcodes, and do-not-repeat notes.
-- `docs/project-control/next-actions.md`: priority-ordered safe next work; current entries remain advisory unless explicitly authorized otherwise.
+- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls): priority-ordered safe next work; current entries remain advisory unless explicitly authorized otherwise.
 - `docs/project-control/repository-index-chain-2026-06-16.md`: cleanup purpose-index and inventory-pass navigation chain.
 - `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`: cleanup phase 1 completion checkpoint and phase 2 limits.
 - `docs/project-control/active-work-registry.md`: advisory shift-level coordination snapshot; it does not replace Project State, Task Ledger, or Next Actions.
