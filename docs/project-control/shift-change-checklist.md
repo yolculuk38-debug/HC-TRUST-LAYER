@@ -28,7 +28,7 @@ Read these files before proposing or continuing work:
 8. `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`
 9. `docs/project-control/shift-change-checklist.md`
 
-After the markdown control files, optional advisory context may include `hc_context/project_state.json`, `hc_context/agent_rules.json`, `hc_context/protected_surfaces.json`, `hc_context/next_tasks.json`, and `hc_context/evidence_rules.json`.
+After the markdown control files, optional advisory context may include `hc_context/project_state.json`, `hc_context/agent_rules.json`, `hc_context/protected_surfaces.json`, and `hc_context/evidence_rules.json`.
 
 ## State reconciliation steps
 
