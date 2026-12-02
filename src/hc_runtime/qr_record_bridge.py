@@ -12,11 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from hc_runtime.public_validator_lookup import (
-    ALLOWED_RECORD_DIRECTORIES,
-    ROOT,
-    lookup_public_validator_record,
-)
+from hc_runtime.public_validator_lookup import ROOT, inspect_public_validator_record
 from hc_runtime.qr_payload_parser import (
     INVALID_PAYLOAD,
     MALFORMED_PAYLOAD,
@@ -27,10 +23,8 @@ from hc_runtime.qr_payload_parser import (
 from hc_trust.canonicalization import (
     CanonicalizationError,
     canonicalize_json,
-    strict_json_load,
     strict_json_loads,
 )
-from hc_trust.record_selection import is_generated_artifact_file
 
 ALLOWED_BRIDGE_STATUSES: tuple[str, ...] = (
     "bridge_match",
@@ -112,45 +106,6 @@ def _normalize_hash(value: object) -> str | None:
     return normalized or None
 
 
-def _is_allowed_lookup_source(source_path: object) -> bool:
-    if not isinstance(source_path, str):
-        return False
-    path = Path(source_path)
-    if path.is_absolute() or ".." in path.parts or is_generated_artifact_file(path):
-        return False
-    for directory in ALLOWED_RECORD_DIRECTORIES:
-        if path.is_relative_to(directory) and path.suffix == ".json":
-            return True
-    return False
-
-
-def _load_record_content_hash(root: Path, source_path: str) -> tuple[str | None, str | None]:
-    if not _is_allowed_lookup_source(source_path):
-        return None, "Public Validator lookup returned a source outside the allowed canonical record paths."
-
-    record_path = (root / source_path).resolve()
-    try:
-        record_path.relative_to(root.resolve())
-    except ValueError:
-        return None, "Public Validator lookup source could not be constrained to the local repository root."
-    if not _is_allowed_lookup_source(record_path.relative_to(root.resolve()).as_posix()):
-        return None, "Public Validator lookup source resolved outside the allowed canonical record paths."
-
-    try:
-        with record_path.open(encoding="utf-8") as handle:
-            record = strict_json_load(handle)
-    except (OSError, UnicodeDecodeError, CanonicalizationError) as exc:
-        return None, f"Matched local record content_hash could not be loaded: {exc.__class__.__name__}."
-
-    if not isinstance(record, dict):
-        return None, "Matched local record JSON must be an object."
-
-    normalized = _normalize_hash(record.get("content_hash"))
-    if normalized is None:
-        return None, "Matched local record content_hash is missing or invalid."
-    return normalized, None
-
-
 def check_qr_payload_record_bridge(
     payload_result_or_payload: str | dict[str, Any], *, repo_root: Path | str | None = None
 ) -> dict[str, Any]:
@@ -168,7 +123,6 @@ def check_qr_payload_record_bridge(
     prove QR authenticity, issuer authority, signature verification, canonical
     URL control, record truth, or production readiness.
     """
-
 
     result, _ = inspect_qr_record_bridge(payload_result_or_payload, repo_root=repo_root)
     return result
@@ -216,7 +170,7 @@ def inspect_qr_record_bridge(
         return result, None
 
     resolved_root = Path(repo_root or ROOT).resolve()
-    lookup_result = lookup_public_validator_record(record_id, root=resolved_root)
+    lookup_result, local_content_hash = inspect_public_validator_record(record_id, root=resolved_root)
     result["record_lookup_status"] = lookup_result["status"]
 
     if lookup_result["status"] == "not_found":
@@ -254,13 +208,9 @@ def inspect_qr_record_bridge(
             result["errors"].extend(hash_validation.get("errors", []))
         return result, lookup_result
 
-    source_path = lookup_result.get("source_path")
-    local_content_hash, content_hash_error = _load_record_content_hash(
-        resolved_root, source_path if isinstance(source_path, str) else ""
-    )
-    if content_hash_error is not None or local_content_hash is None:
+    if local_content_hash is None:
         result["bridge_status"] = "bridge_not_checked"
-        result["errors"].append(content_hash_error or "Matched local record content_hash could not be checked.")
+        result["errors"].append("Matched local record content_hash could not be checked.")
         return result, lookup_result
 
     result["content_hash_match"] = content_hash == local_content_hash

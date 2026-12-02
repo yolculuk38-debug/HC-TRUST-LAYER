@@ -93,6 +93,14 @@ def _relative_path(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def _is_allowed_lookup_source(path: Path) -> bool:
+    if path.is_absolute() or ".." in path.parts or path.suffix != ".json":
+        return False
+    return not is_generated_artifact_file(path) and any(
+        path.is_relative_to(directory) for directory in ALLOWED_RECORD_DIRECTORIES
+    )
+
+
 def _iter_allowed_json_paths(root: Path) -> list[Path]:
     resolved_root = root.resolve()
     paths: list[Path] = []
@@ -115,8 +123,8 @@ def _iter_allowed_json_paths(root: Path) -> list[Path]:
             except ValueError:
                 continue
             if (
-                is_generated_artifact_file(path.relative_to(resolved_root))
-                or is_generated_artifact_file(resolved_path.relative_to(resolved_root))
+                not _is_allowed_lookup_source(path.relative_to(resolved_root))
+                or not _is_allowed_lookup_source(resolved_path.relative_to(resolved_root))
             ):
                 continue
             if resolved_path.is_file():
@@ -124,9 +132,9 @@ def _iter_allowed_json_paths(root: Path) -> list[Path]:
     return paths
 
 
-def _check_schema_validation(record_path: Path, root: Path) -> dict[str, Any]:
+def _check_schema_validation(payload: dict[str, Any], root: Path) -> dict[str, Any]:
     try:
-        from hc_trust.verification import validate_record
+        from hc_trust.verification import validate_record_payload
     except ImportError as exc:
         return _validation_result("not_checked", [f"Existing schema validator is unavailable: {exc.__class__.__name__}."])
 
@@ -135,18 +143,18 @@ def _check_schema_validation(record_path: Path, root: Path) -> dict[str, Any]:
         return _validation_result("not_checked", ["Existing canonical record schema was not found at schema/record-v1.schema.json."])
 
     try:
-        passed, message = validate_record(record_path, schema_path)
+        passed, messages = validate_record_payload(payload, schema_path)
     except Exception as exc:  # pragma: no cover - defensive wrapper around existing helper
         return _validation_result("not_checked", [f"Existing schema validator could not be safely reused: {exc.__class__.__name__}."])
 
     if passed:
         return _validation_result("pass")
-    return _validation_result("fail", [message])
+    return _validation_result("fail", ["SCHEMA VALIDATION FAILED: " + "; ".join(messages)])
 
 
-def _check_hash_validation(record_path: Path) -> dict[str, Any]:
+def _check_hash_validation(payload: dict[str, Any], record_path: Path) -> dict[str, Any]:
     try:
-        from hc_trust.verification import verify_record_hash
+        from hc_trust.verification import verify_record_payload_hash
     except ImportError as exc:
         return _validation_result(
             "not_checked",
@@ -154,7 +162,7 @@ def _check_hash_validation(record_path: Path) -> dict[str, Any]:
         )
 
     try:
-        passed, message = verify_record_hash(record_path)
+        passed, message = verify_record_payload_hash(payload, record_path)
     except Exception as exc:  # pragma: no cover - defensive wrapper around existing helper
         return _validation_result("not_checked", [f"Existing content hash verifier could not be safely reused: {exc.__class__.__name__}."])
 
@@ -163,9 +171,11 @@ def _check_hash_validation(record_path: Path) -> dict[str, Any]:
     return _validation_result("fail", [message])
 
 
-def _apply_validation_signals(result: dict[str, Any], record_path: Path, root: Path) -> None:
-    schema_validation = _check_schema_validation(record_path, root)
-    hash_validation = _check_hash_validation(record_path)
+def _apply_validation_signals(
+    result: dict[str, Any], payload: dict[str, Any], record_path: Path, root: Path
+) -> None:
+    schema_validation = _check_schema_validation(payload, root)
+    hash_validation = _check_hash_validation(payload, record_path)
 
     result["schema_validation"] = schema_validation
     result["hash_validation"] = hash_validation
@@ -193,11 +203,19 @@ def lookup_public_validator_record(record_id: str, *, root: Path | str = ROOT) -
     and require human review.
     """
 
+    result, _ = inspect_public_validator_record(record_id, root=root)
+    return result
+
+
+def inspect_public_validator_record(
+    record_id: str, *, root: Path | str = ROOT
+) -> tuple[dict[str, Any], str | None]:
+    """Return the public result and, on success, the hash of its checked record snapshot."""
     requested_record_id = record_id if isinstance(record_id, str) else ""
     if not _is_valid_record_id(record_id):
         result = _base_result(requested_record_id, "invalid_record_id", False)
         result["errors"].append("Invalid record_id. Provide a non-empty record_id, not a path, URL, or query.")
-        return result
+        return result, None
 
     resolved_root = Path(root).resolve()
     result = _base_result(record_id, "not_found", False)
@@ -210,7 +228,7 @@ def lookup_public_validator_record(record_id: str, *, root: Path | str = ROOT) -
         result["errors"].append(
             f"Strict canonical record parser is unavailable: {exc.__class__.__name__}."
         )
-        return result
+        return result, None
 
     try:
         for path in _iter_allowed_json_paths(resolved_root):
@@ -223,13 +241,13 @@ def lookup_public_validator_record(record_id: str, *, root: Path | str = ROOT) -
                     result["errors"].append(
                         f"Allowed record JSON contains duplicate properties at {_relative_path(resolved_root, path)}."
                     )
-                    return result
+                    return result, None
                 if path.stem == record_id:
                     result["status"] = "lookup_error"
                     result["errors"].append(
                         f"Allowed record JSON could not be loaded from {_relative_path(resolved_root, path)}: {exc.reason}."
                     )
-                    return result
+                    return result, None
                 continue
             except (OSError, UnicodeDecodeError) as exc:
                 if path.stem == record_id:
@@ -237,7 +255,7 @@ def lookup_public_validator_record(record_id: str, *, root: Path | str = ROOT) -
                     result["errors"].append(
                         f"Allowed record JSON could not be loaded from {_relative_path(resolved_root, path)}: {exc.__class__.__name__}."
                     )
-                    return result
+                    return result, None
                 continue
 
             if not isinstance(payload, dict):
@@ -247,26 +265,29 @@ def lookup_public_validator_record(record_id: str, *, root: Path | str = ROOT) -
     except OSError as exc:
         result["status"] = "lookup_error"
         result["errors"].append(f"Local lookup failed: {exc.__class__.__name__}.")
-        return result
+        return result, None
 
     if not matches:
         result["warnings"].append(
             "No matching record_id was found in allowed canonical record directories; demo fixtures and generated artifacts were not checked."
         )
-        return result
+        return result, None
 
     if len(matches) > 1:
         result["status"] = "duplicate_record_id"
         result["errors"].append("Duplicate record_id matches were found in allowed canonical record directories.")
         result["warnings"].extend(_relative_path(resolved_root, path) for path, _payload in matches)
-        return result
+        return result, None
 
-    source_path, _payload = matches[0]
+    source_path, payload = matches[0]
     result["status"] = "found"
     result["found"] = True
     result["source_path"] = _relative_path(resolved_root, source_path)
-    _apply_validation_signals(result, source_path, resolved_root)
+    _apply_validation_signals(result, payload, source_path, resolved_root)
     result["warnings"].append(
         "Local MVP lookup only; schema/hash validation signals are advisory and do not provide truth verification, QR authenticity, or signed payload verification."
     )
-    return result
+    digest = payload.get("content_hash")
+    if result["hash_validation"]["status"] == "pass" and isinstance(digest, str):
+        return result, digest
+    return result, None

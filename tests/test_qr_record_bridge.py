@@ -194,7 +194,7 @@ def test_malformed_payload_does_not_lookup(monkeypatch, tmp_path):
     def fail_lookup(*args, **kwargs):
         raise AssertionError("Malformed QR payload must not trigger record lookup")
 
-    monkeypatch.setattr("hc_runtime.qr_record_bridge.lookup_public_validator_record", fail_lookup)
+    monkeypatch.setattr("hc_runtime.qr_record_bridge.inspect_public_validator_record", fail_lookup)
 
     result = check_qr_payload_record_bridge('{"record_id":', repo_root=tmp_path)
 
@@ -209,7 +209,7 @@ def test_invalid_record_id_does_not_lookup(monkeypatch, tmp_path):
     def fail_lookup(*args, **kwargs):
         raise AssertionError("Invalid QR record_id must not trigger record lookup")
 
-    monkeypatch.setattr("hc_runtime.qr_record_bridge.lookup_public_validator_record", fail_lookup)
+    monkeypatch.setattr("hc_runtime.qr_record_bridge.inspect_public_validator_record", fail_lookup)
     payload = bridge_payload("not-an-hc-record", "1" * 64)
 
     result = check_qr_payload_record_bridge(json.dumps(payload), repo_root=tmp_path)
@@ -427,9 +427,9 @@ def test_bridge_rejects_duplicate_hidden_in_nested_or_legacy_path(tmp_path, dire
 
 
 @pytest.mark.parametrize("source", ["records/pending/../../docs/one.json", "docs/demo/one.json", "/records/pending/one.json", "records/pending/generated/one.json", "records/pending/one-index.json"])
-def test_bridge_source_guard_rejects_noncanonical_sources(source):
-    from hc_runtime.qr_record_bridge import _is_allowed_lookup_source
-    assert _is_allowed_lookup_source(source) is False
+def test_shared_lookup_source_guard_rejects_noncanonical_sources(source):
+    from hc_runtime.public_validator_lookup import _is_allowed_lookup_source
+    assert _is_allowed_lookup_source(Path(source)) is False
 
 
 def test_bridge_lookup_is_independent_of_checkout_ancestor_names(tmp_path):
