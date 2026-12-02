@@ -36,7 +36,7 @@ REQUIRED_FIELDS = {
 
 
 def validate_federation_packet(packet: dict[str, Any]) -> dict[str, Any]:
-    """Validate external federation metadata packet."""
+    """Inspect federation metadata without authenticating the packet or node."""
 
     if not isinstance(packet, dict):
         return {
@@ -68,31 +68,17 @@ def validate_federation_packet(packet: dict[str, Any]) -> dict[str, Any]:
             "reason": "unsafe federation protocol",
         }
 
-    export_verified = bool(packet.get("export_verified"))
-    snapshot_verified = bool(packet.get("snapshot_verified", False))
-    signed = bool(packet.get("signed", False))
-    consensus = bool(packet.get("consensus", False))
-
-    trust_signals = sum([
-        export_verified,
-        snapshot_verified,
-        signed,
-        consensus,
-    ])
-
-    if trust_signals >= 3:
-        return {
-            "status": FederationStatus.VERIFIED,
-            "trusted": True,
-            "trust_signals": trust_signals,
-            "reason": "federation packet passed verification thresholds",
-        }
+    trust_signals = sum(
+        packet.get(key) is True
+        for key in ("export_verified", "snapshot_verified", "signed", "consensus")
+    )
 
     return {
         "status": FederationStatus.UNTRUSTED,
         "trusted": False,
         "trust_signals": trust_signals,
-        "reason": "external federation packet remains untrusted",
+        "trust_signals_verified": False,
+        "reason": "federation metadata declares signals; authentication was not performed",
     }
 
 

@@ -128,7 +128,7 @@ def test_signal_watch_report_confirms_local_policy_links() -> None:
     assert report["policy"]["requires_repo_wide_pr_search"] is True
     assert report["policy"]["requires_annotation_review"] is True
     assert report["policy"]["requires_community_signal_review"] is True
-    assert report["active_work_registry"]["links_policy"] is True
+    assert "active_work_registry" not in report
 
 
 def test_signal_watch_report_confirms_dependabot_config() -> None:

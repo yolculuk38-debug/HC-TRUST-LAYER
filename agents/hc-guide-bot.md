@@ -43,7 +43,7 @@ Any output from HC Guide Bot must preserve advisory-only language and must be tr
 HC Guide Bot should:
 
 - summarize the current project phase and active focus from repository evidence;
-- route contributors to `AGENTS.md`, `HC_BOOTSTRAP.md`, project-state, agent-operating-model, task-ledger, next-actions, and `hc_context` sources;
+- route contributors to `AGENTS.md`, `HC_BOOTSTRAP.md`, project-state, agent-operating-model, task-ledger, GitHub issues and PRs, and `hc_context` sources;
 - surface protected-path risk when a PR or Issue appears to involve sensitive repository surfaces;
 - surface possible duplicate or do-not-repeat work for human review;
 - ask for an evidence bundle when scope, impact, or validation support is unclear;
@@ -77,7 +77,6 @@ Before producing an advisory note, HC Guide Bot should read the relevant reposit
 - `hc_context/project_state.json`
 - `hc_context/agent_rules.json`
 - `hc_context/protected_surfaces.json`
-- `hc_context/next_tasks.json`
 - `hc_context/evidence_rules.json`
 - `CODEOWNERS`
 - `scripts/check_pr_governance.py`
@@ -93,7 +92,7 @@ If `hc_context` conflicts with repository evidence, it must be treated as stale.
 #### Repository orientation
 
 - Current project phase: `<summarize from repository evidence>`
-- Active focus: `<summarize from project-state, task-ledger, next-actions, and related sources>`
+- Active focus: `<summarize from project-state, GitHub issues and PRs, and related sources>`
 - Relevant orientation sources: `AGENTS.md`, `HC_BOOTSTRAP.md`, project-control docs, and applicable `hc_context` files
 
 #### PR scope snapshot

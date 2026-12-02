@@ -11,7 +11,7 @@ This note records the current state of the HC Trust Engineer task handoff path.
 - `scripts/hc_task_handoff_issue.py`
 - `scripts/hc_assistant_command.py` command links for `/hc bot` and `/hc handoff`
 - `.github/ISSUE_TEMPLATE/hc-task-handoff.yml`
-- `docs/project-control/hc-task-handoff-queue.md`
+- [Former handoff queue](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/cb1512f5b887b388606566bb631fbdf3ff57efe0/docs/project-control/hc-task-handoff-queue.md)
 - `docs/project-control/hc-task-handoff-issue-helper.md`
 - `examples/hc-task-handoff/docs-note-task.json`
 - task handoff tests and example tests

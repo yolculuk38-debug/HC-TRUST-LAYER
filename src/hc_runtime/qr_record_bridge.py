@@ -169,11 +169,20 @@ def check_qr_payload_record_bridge(
     URL control, record truth, or production readiness.
     """
 
+
+    result, _ = inspect_qr_record_bridge(payload_result_or_payload, repo_root=repo_root)
+    return result
+
+
+def inspect_qr_record_bridge(
+    payload_result_or_payload: str | dict[str, Any], *, repo_root: Path | str | None = None
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Return the bridge result and the advisory lookup without a second scan."""
     parser_input, parser_input_error = _parser_input(payload_result_or_payload)
     if parser_input is None:
         result = _base_result(MALFORMED_PAYLOAD, "malformed_payload")
         result["errors"].append(parser_input_error or "QR payload input could not be parsed.")
-        return result
+        return result, None
 
     parser_result = parse_qr_payload(parser_input)
     qr_payload_status = parser_result["status"]
@@ -183,7 +192,7 @@ def check_qr_payload_record_bridge(
         result = _base_result(MALFORMED_PAYLOAD, "malformed_payload")
         result["warnings"].extend(parser_result["warnings"])
         result["errors"].extend(parser_result["errors"] or ([load_error] if load_error else []))
-        return result
+        return result, None
 
     assert payload is not None
     result = _base_result(qr_payload_status, "bridge_not_checked")
@@ -195,7 +204,7 @@ def check_qr_payload_record_bridge(
         result["warnings"].append(
             "QR payload record bridge was not checked because the payload did not pass local advisory parser checks."
         )
-        return result
+        return result, None
 
     record_id = payload.get("record_id")
     content_hash = _normalize_hash(payload.get("content_hash"))
@@ -204,7 +213,7 @@ def check_qr_payload_record_bridge(
         result["warnings"].append(
             "QR payload record bridge was not checked because record_id or content_hash was missing or invalid."
         )
-        return result
+        return result, None
 
     resolved_root = Path(repo_root or ROOT).resolve()
     lookup_result = lookup_public_validator_record(record_id, root=resolved_root)
@@ -215,7 +224,7 @@ def check_qr_payload_record_bridge(
         result["warnings"].append(
             "No matching record_id was found in allowed local canonical record directories; content_hash was not compared."
         )
-        return result
+        return result, None
 
     if lookup_result["status"] == "duplicate_record_id":
         result["bridge_status"] = "duplicate_record_id"
@@ -225,7 +234,7 @@ def check_qr_payload_record_bridge(
         result["errors"].append(
             "QR payload record bridge requires exactly one local canonical record match."
         )
-        return result
+        return result, None
 
     if lookup_result["status"] != "found":
         result["bridge_status"] = "bridge_not_checked"
@@ -233,7 +242,7 @@ def check_qr_payload_record_bridge(
             "QR payload record bridge was not checked because local record lookup did not find exactly one allowed record."
         )
         result["errors"].extend(lookup_result.get("errors", []))
-        return result
+        return result, None
 
     hash_validation = lookup_result.get("hash_validation")
     if not isinstance(hash_validation, dict) or hash_validation.get("status") != "pass":
@@ -243,7 +252,7 @@ def check_qr_payload_record_bridge(
         )
         if isinstance(hash_validation, dict):
             result["errors"].extend(hash_validation.get("errors", []))
-        return result
+        return result, lookup_result
 
     source_path = lookup_result.get("source_path")
     local_content_hash, content_hash_error = _load_record_content_hash(
@@ -252,7 +261,7 @@ def check_qr_payload_record_bridge(
     if content_hash_error is not None or local_content_hash is None:
         result["bridge_status"] = "bridge_not_checked"
         result["errors"].append(content_hash_error or "Matched local record content_hash could not be checked.")
-        return result
+        return result, lookup_result
 
     result["content_hash_match"] = content_hash == local_content_hash
     if result["content_hash_match"]:
@@ -267,4 +276,4 @@ def check_qr_payload_record_bridge(
         )
         result["errors"].append("QR payload content_hash mismatch against matched local canonical record.")
 
-    return result
+    return result, lookup_result

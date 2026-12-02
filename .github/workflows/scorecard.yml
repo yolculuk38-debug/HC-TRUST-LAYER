@@ -26,30 +26,43 @@ jobs:
           persist-credentials: false
 
       - name: Run OpenSSF Scorecard advisory scan
+        id: scan
         uses: ossf/scorecard-action@v2.6.0
         with:
           results_file: scorecard-results.json
           results_format: json
           publish_results: false
 
+      - name: Upload Scorecard advisory artifact
+        id: artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: scorecard-advisory-results
+          path: scorecard-results.json
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Write advisory summary
+        if: always()
+        env:
+          SCAN_OUTCOME: ${{ steps.scan.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
         run: |
           {
             echo "# OpenSSF Scorecard advisory evidence"
             echo
+            echo "- scan_outcome=$SCAN_OUTCOME"
+            if test -s scorecard-results.json; then
+              echo "- result_file_present=true"
+            else
+              echo "- result_file_present=false"
+            fi
+            echo "- workflow_artifact_upload_outcome=$ARTIFACT_OUTCOME"
+            echo "- external_publication=disabled"
             echo "- advisory_only=true"
             echo "- public_safe=true"
             echo "- truth_guarantee=false"
             echo "- auto_remediation=false"
             echo "- auto_merge=false"
             echo "- authority_changing_behavior=false"
-            echo
-            echo "SARIF upload is intentionally not enabled in this report-only baseline."
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload Scorecard advisory artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: scorecard-advisory-results
-          path: scorecard-results.json
-          retention-days: 14

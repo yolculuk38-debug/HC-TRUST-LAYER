@@ -21,7 +21,7 @@ from .hashing import (
     CONTENT_HASH_PROFILE_FIELD,
     HC_CONTENT_HASH_PROFILE,
     ContentHashError,
-    calculate_content_hash,
+    calculate_record_content_hash,
 )
 
 RECORD_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -248,12 +248,7 @@ def verify_record_hash(record_path):
 
     content_hash_declared = record["content_hash"]
     try:
-        if CONTENT_HASH_PROFILE_FIELD in record:
-            content_hash_actual = calculate_content_hash(
-                record["content"], record[CONTENT_HASH_PROFILE_FIELD]
-            )
-        else:
-            content_hash_actual = calculate_content_hash(record["content"])
+        content_hash_actual = calculate_record_content_hash(record)
     except ContentHashError as exc:
         return False, f"Content hash verification could not be performed: {exc.reason}."
 

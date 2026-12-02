@@ -14,19 +14,22 @@ def valid_packet():
     }
 
 
-def test_verified_federation_packet():
+def test_federation_declarations_do_not_grant_trust():
     result = validate_federation_packet(valid_packet())
-    assert result["status"] == FederationStatus.VERIFIED
-    assert result["trusted"] is True
+    assert result["status"] == FederationStatus.UNTRUSTED
+    assert result["trusted"] is False
+    assert result["trust_signals"] == 3
+    assert result["trust_signals_verified"] is False
 
 
-def test_untrusted_packet_with_low_signals():
+def test_federation_counts_only_explicit_boolean_declarations():
     packet = valid_packet()
-    packet["snapshot_verified"] = False
-    packet["signed"] = False
+    packet["snapshot_verified"] = "false"
+    packet["signed"] = 1
 
     result = validate_federation_packet(packet)
     assert result["status"] == FederationStatus.UNTRUSTED
+    assert result["trust_signals"] == 1
 
 
 def test_invalid_packet_missing_fields():

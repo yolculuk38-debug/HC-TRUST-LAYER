@@ -382,7 +382,6 @@ Guardrails:
 - `docs/project-control/trust-kernel-boundary.md`
 - `docs/project-control/project-state.md`
 - `docs/project-control/task-ledger.md`
-- `docs/project-control/active-work-registry.md`
 - `docs/project-control/shift-change-checklist.md`
 - `docs/verification-map.md`
 - `docs/protocol-graph-index.md`

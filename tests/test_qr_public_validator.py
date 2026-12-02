@@ -176,6 +176,26 @@ def test_combined_duplicate_record_id(tmp_path):
     assert result["local_validator"] is None
 
 
+def test_combined_result_reuses_only_one_local_record_lookup(monkeypatch, tmp_path):
+    from hc_runtime import public_validator_lookup
+
+    record_id = "HC-SINGLE-LOOKUP-2026-0001"
+    record = write_record(tmp_path / "records/pending/one.json", record_id)
+    payload = bridge_payload(record_id, record["content_hash"])
+    scan = public_validator_lookup._iter_allowed_json_paths
+    calls = []
+
+    def track_scan(root):
+        calls.append(root)
+        return scan(root)
+
+    monkeypatch.setattr(public_validator_lookup, "_iter_allowed_json_paths", track_scan)
+    result = run_qr_public_validator(json.dumps(payload), repo_root=tmp_path)
+    assert calls == [tmp_path.resolve()]
+    assert result["status"] == "qr_record_validated"
+    assert result["local_validator"]["record_id"] == record_id
+
+
 def test_combined_no_network_calls(monkeypatch, tmp_path):
     def fail_network(*args, **kwargs):
         raise AssertionError("Combined QR Public Validator must remain local-only")
