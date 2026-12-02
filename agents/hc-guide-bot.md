@@ -73,7 +73,7 @@ Before producing an advisory note, HC Guide Bot should read the relevant reposit
 - `docs/project-control/project-state.md`
 - `docs/project-control/agent-operating-model.md`
 - `docs/project-control/task-ledger.md`
-- `docs/project-control/next-actions.md`
+- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 - `hc_context/project_state.json`
 - `hc_context/agent_rules.json`
 - `hc_context/protected_surfaces.json`

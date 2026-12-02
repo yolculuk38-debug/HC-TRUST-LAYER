@@ -53,7 +53,7 @@ The package-integrity command above is the current local verification workflow. 
 - [MVP Snapshot](#mvp-snapshot)
 - [Start Here navigation guide](docs/START_HERE.md)
 - [Current project state](docs/project-control/project-state.md)
-- [Next safe actions](docs/project-control/next-actions.md)
+- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 - [Contributor Start Here](docs/contributor-start-here.md)
 - [Community Governance Summary](docs/community-governance.md)
 - [Issue Workflow Guide](docs/issue-workflow.md)

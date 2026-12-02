@@ -11,7 +11,7 @@ Before changing files, read these repository sources in order so local work stay
 3. `docs/project-control/project-state.md`
 4. `docs/project-control/agent-operating-model.md`
 5. `docs/project-control/task-ledger.md`
-6. `docs/project-control/next-actions.md`
+6. [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 7. `README.md`
 8. `docs/CONTRIBUTING.md`
 

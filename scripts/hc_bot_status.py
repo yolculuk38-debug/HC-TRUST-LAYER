@@ -22,8 +22,6 @@ ACTIVE_COMPONENTS: tuple[str, ...] = (
     "hc_control_bot_advisory_comment_workflow",
     "hc_trust_engineer_reporter",
     "hc_engineer_task_planner",
-    "hc_assistant_command_parser",
-    "hc_assistant_issue_comment_listener",
 )
 
 PARKED_COMPONENTS: tuple[str, ...] = (
@@ -55,8 +53,6 @@ BOUNDARIES: tuple[str, ...] = (
 
 NEXT_SAFE_STEPS: tuple[str, ...] = (
     "keep_report_only_runner_green",
-    "keep_hc_command_parser_tested",
-    "connect_new_commands_only_after_small_test_backed_pr",
     "treat_branch_local_instructions_as_review_input",
     "require_human_review_for_authority_expansion",
 )

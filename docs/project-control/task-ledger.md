@@ -5,7 +5,7 @@ This shift ledger is an advisory repository-state record for HC-TRUST-LAYER work
 
 ## Cleanup audit navigation
 
-Use [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md) as the cleanup source-of-truth, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete remote branch snapshot, [`next-actions.md`](next-actions.md) for active shift work, [`project-state.md`](project-state.md) for current project state, this file for milestone history, and GitHub PR history for detailed completed PR history. Cleanup candidates are advisory only and do not authorize file deletion, issue closure, branch deletion, workflow disablement, file moves, file renames, archiving, or authority-changing automation. Issues #812, #1082, and #1109 remain intentional operator surfaces unless explicitly superseded by human review.
+Use [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md) as the cleanup source-of-truth, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete remote branch snapshot, [`project-state.md`](project-state.md) for current project state, this file for milestone history, and GitHub PR history for detailed completed PR history. Cleanup candidates are advisory only and do not authorize file deletion, issue closure, branch deletion, workflow disablement, file moves, file renames, archiving, or authority-changing automation. Issues #812, #1082, and #1109 remain intentional operator surfaces unless explicitly superseded by human review.
 
 Cleanup sequence status: A. docs navigation cleanup completed; B. test duplicate inventory completed; C. workflow cleanup recommendation completed; D. intentional issue surfaces classified; E. complete branch-list triage completed by #1210; F. after a fresh exact-tip gate and explicit human approval, all 76 verified candidates were deleted and the audit was recorded by #1211. The 36 hold branches remain preserved. Do not remove audit history or completed records, and do not claim full repository cleanup is complete.
 
@@ -16,7 +16,6 @@ This file is the phase / milestone ledger. It records phase completions, high-ri
 Shared factory model:
 
 - `project-state.md` = factory general status report
-- `next-actions.md` = short shift board
 - `task-ledger.md` = phase/milestone ledger
 - GitHub PR history = detailed work record
 - Issues = work orders when needed

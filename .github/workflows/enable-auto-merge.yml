@@ -3,7 +3,7 @@ name: Enable PR Auto-merge
 # Boundary: advisory_only=true; public_safe=true; truth_guarantee=false.
 # CI/checks are evidence, not trust authority; human final authority remains required.
 # Report-only/advisory-only: must not approve, merge, close, bypass human review, or create autonomous authority.
-# Governance boundary: automatic merge enablement is disabled. This workflow is report-only.
+# Governance boundary: this workflow is report-only. The separate Dependabot patch workflow implements the limited dependency exception.
 
 on:
   pull_request:
@@ -35,6 +35,6 @@ jobs:
         run: |
           echo "Labels: $LABELS"
           echo "Draft: $IS_DRAFT"
-          echo "Automatic merge enablement is disabled by HC-TRUST-LAYER governance."
+          echo "This workflow is report-only; see docs/security/dependency-update-policy.md for the limited Dependabot patch exception."
           echo "Human review required."
-          echo "Human merge required."
+          echo "Human merge required outside the Dependabot patch exception."

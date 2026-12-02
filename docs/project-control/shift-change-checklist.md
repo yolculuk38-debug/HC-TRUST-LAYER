@@ -8,7 +8,7 @@ This checklist gives HC-TRUST-LAYER operators a compact handoff path for shift c
 | --- | --- |
 | Current phase | Repository cleanup phase 1 mapping completed; phase 2 must stay small, reversible, evidence-backed, and human-reviewed. |
 | Active focus | Use `docs/project-control/project-state.md` for the current focus list. |
-| Next up | Use `docs/project-control/next-actions.md`, `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before proposing phase 2 cleanup. |
+| Next up | Use [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls), `docs/project-control/repository-index-chain-2026-06-16.md`, and `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md` before proposing phase 2 cleanup. |
 | Blocked / parked work | Protected-path and trust-kernel-impacting work remains parked unless explicitly authorized and routed through human-supervised validation. |
 | Do-not-repeat references | Check `docs/project-control/task-ledger.md` before repeating or reviving closed, merged, superseded, or abandoned work. |
 | Protected-path reminder | Treat `schema/**`, `validators/**`, `federation/**`, `signatures/**`, `canonical/**`, `policy/**`, `.github/workflows/**`, `records/**`, and trust-kernel indexes as protected. |
@@ -23,7 +23,7 @@ Read these files before proposing or continuing work:
 3. `docs/project-control/project-state.md`
 4. `docs/project-control/agent-operating-model.md`
 5. `docs/project-control/task-ledger.md`
-6. `docs/project-control/next-actions.md`
+6. [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [PRs](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 7. `docs/project-control/repository-index-chain-2026-06-16.md`
 8. `docs/project-control/repository-cleanup-phase1-checkpoint-2026-06-16.md`
 9. `docs/project-control/active-work-registry.md`

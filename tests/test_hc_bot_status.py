@@ -32,8 +32,8 @@ def test_bot_status_separates_active_and_parked_components():
     status = build_bot_status().to_dict()
 
     assert "hc_control_bot_path_scanner" in status["active_components"]
-    assert "hc_assistant_command_parser" in status["active_components"]
-    assert "hc_assistant_issue_comment_listener" in status["active_components"]
+    assert "hc_assistant_command_parser" not in status["active_components"]
+    assert "hc_assistant_issue_comment_listener" not in status["active_components"]
     assert "github_app" in status["parked_components"]
     assert "live_chat_ui" in status["parked_components"]
     assert "llm_memory_layer" in status["parked_components"]

@@ -27,9 +27,9 @@ Use this path for a new human, AI assistant, or agent taking over HC:// operatin
 
 ## Cleanup Navigation Note
 
-For repository cleanup work, use [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md) as the cleanup source-of-truth, [`repository-structure-triage-2026-06-16.md`](repository-structure-triage-2026-06-16.md) for root/docs/test structure classification, [`repository-index-chain-2026-06-16.md`](repository-index-chain-2026-06-16.md) for the completed purpose-index chain, [`repository-cleanup-phase1-checkpoint-2026-06-16.md`](repository-cleanup-phase1-checkpoint-2026-06-16.md) for phase 1 completion, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete branch snapshot, [`next-actions.md`](next-actions.md) for active shift work, [`project-state.md`](project-state.md) for current project state, and [`task-ledger.md`](task-ledger.md) for milestone history. Use GitHub PR history for detailed completed PR history.
+For repository cleanup work, use [`repository-cleanup-audit-2026-06-15.md`](repository-cleanup-audit-2026-06-15.md) as the cleanup source-of-truth, [`repository-structure-triage-2026-06-16.md`](repository-structure-triage-2026-06-16.md) for root/docs/test structure classification, [`repository-index-chain-2026-06-16.md`](repository-index-chain-2026-06-16.md) for the completed purpose-index chain, [`repository-cleanup-phase1-checkpoint-2026-06-16.md`](repository-cleanup-phase1-checkpoint-2026-06-16.md) for phase 1 completion, [`remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md) for the complete branch snapshot, [`project-state.md`](project-state.md) for current project state, and [`task-ledger.md`](task-ledger.md) for milestone history. Use GitHub PR history for detailed completed PR history.
 
-Cleanup candidates are advisory only. They are not permission to delete files, close issues, delete branches, disable workflows, move files, rename files, archive files, or change repository authority. Issues #812, #1082, and #1109 are intentional operator surfaces and remain active unless explicitly superseded by human review.
+Cleanup candidates are advisory only. They are not permission to delete files, close issues, delete branches, disable workflows, move files, rename files, archive files, or change repository authority. Issue #1082 is the active Signal Watch console.
 
 Cleanup sequence status:
 
@@ -41,7 +41,7 @@ E. complete branch-list triage and candidate cleanup — #1210 recorded 76 verif
 
 
 1. Current project state: [`docs/project-control/project-state.md`](project-state.md)
-2. Next safe work: [`docs/project-control/next-actions.md`](next-actions.md)
+2. Current work: [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
 3. Completed and do-not-repeat work: [`docs/project-control/task-ledger.md`](task-ledger.md)
 4. Active shift coordination: [`docs/project-control/active-work-registry.md`](active-work-registry.md)
 5. Navigation map and protected areas: [`docs/project-control/operator-entry-map.md`](operator-entry-map.md)
@@ -55,43 +55,10 @@ E. complete branch-list triage and candidate cleanup — #1210 recorded 76 verif
 13. Governance evidence review checklist: [`docs/project-control/governance-evidence-review-checklist.md`](governance-evidence-review-checklist.md)
 14. Governance evidence review handoff: [`docs/project-control/governance-evidence-review-handoff.md`](governance-evidence-review-handoff.md)
 15. Evidence artifact inspection guide: [`docs/project-control/evidence-artifact-inspection-guide.md`](evidence-artifact-inspection-guide.md)
-16. Active assistant console: [#812 HC Assistant Console v2](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/812)
 17. Signal Watch notification console: [#1082 HC Signal Watch Console](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/1082)
-18. Mission coordination queue: [#1109 HC Mission Control / Active Task Queue](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/1109)
 19. Complete remote branch snapshot and cleanup audit: [`docs/project-control/remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md)
 
 Do not repeat #811, #813, #814, #826, #828, or assistant-console / command-surface / repository-assistant-baseline synchronization work unless new repository evidence appears. Treat #763 as closed historical evidence only.
-
-## Assistant Console
-
-The active repository-level HC Assistant Console is Issue #812:
-
-- https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/812
-
-Historical console trail:
-
-- #763 first HC Assistant Console smoke-test trail; closed and historical only, not active, not to be reopened for this rotation.
-- https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/763
-
-Use it for project-level `/hc` commands such as:
-
-```text
-/hc help
-/hc status
-/hc next
-```
-
-For task coordination, use the claim and queue extension in [`docs/project-control/hc-task-handoff-queue.md`](hc-task-handoff-queue.md) as an advisory-only reference before opening duplicate work.
-
-Use pull request comments for PR-specific commands such as:
-
-```text
-/hc review
-/hc risks
-/hc evidence
-```
-
-Boundary: advisory only. Human maintainers retain final authority.
 
 ## Read Order
 
@@ -99,7 +66,7 @@ Boundary: advisory only. Human maintainers retain final authority.
 2. HC_BOOTSTRAP.md
 3. docs/START_HERE.md
 4. docs/project-control/project-state.md
-5. docs/project-control/next-actions.md
+5. Open GitHub issues and pull requests
 6. docs/project-control/public-validator-mvp-specification.md
 7. docs/project-control/shift-change-checklist.md
 8. docs/project-control/hc-assistant-console-guide.md

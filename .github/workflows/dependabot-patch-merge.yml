@@ -1,0 +1,36 @@
+name: Dependabot patch merge
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Evaluate open PRs without merging
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: dependabot-patch-merge
+  cancel-in-progress: false
+
+jobs:
+  review-and-merge:
+    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Evaluate exact-commit evidence and merge at most one patch
+        env:
+          HC_MERGE_TOKEN: ${{ github.token }}
+          HC_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: python3 scripts/merge_dependabot_patch.py
