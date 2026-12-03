@@ -26,6 +26,8 @@ PIN = re.compile(
     r'(?P<version>[0-9]+\.[0-9]+\.[0-9]+)'
     r'(?P<suffix>(?:; [^"\r\n]+)?(?:",)?[ \t]*)(?P<newline>\r?\n)?'
 )
+HASH = r"--hash=sha256:[0-9a-f]{64}"
+HASH_SEPARATOR = r"(?:[ \t]+|[ \t]*\\\n[ \t]+)"
 REVIEW_STATE = """
 query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
@@ -61,6 +63,27 @@ def patch_pin(before: str, after: str) -> tuple[str, str, str] | None:
     if a[:2] != b[:2] or a[2] >= b[2]:
         return None
     return old["name"], old["version"], new["version"]
+
+
+def locked_patch_matches(before: str, after: str, pin: tuple[str, str, str]) -> bool:
+    """Allow only the matching version and fresh SHA-256 hashes in one lock entry."""
+    name, old, new = pin
+
+    def find_entry(lock: str, version: str) -> re.Match[str] | None:
+        entries = list(re.finditer(
+            rf"^{re.escape(name)}=={re.escape(version)}(?:{HASH_SEPARATOR}{HASH})+$",
+            lock, re.MULTILINE,
+        ))
+        return entries[0] if len(entries) == 1 else None
+
+    previous = find_entry(before, old)
+    updated = find_entry(after, new)
+    return (
+        previous is not None and updated is not None
+        and before[:previous.start()] == after[:updated.start()]
+        and before[previous.end():] == after[updated.end():]
+        and not set(re.findall(HASH, previous[0])).intersection(re.findall(HASH, updated[0]))
+    )
 
 
 def required_checks_pass(data: dict, head: str) -> bool:
@@ -162,8 +185,10 @@ def run(api: GitHub, *, dry_run: bool) -> None:
         ):
             print(f"#{number}: held by ancestry or changed paths")
             continue
-        pins = {patch_pin(api.contents(name, base), api.contents(name, head)) for name in FILES}
-        if len(pins) != 1 or None in pins:
+        pin = patch_pin(api.contents("pyproject.toml", base), api.contents("pyproject.toml", head))
+        if pin is None or not locked_patch_matches(
+            api.contents("requirements.txt", base), api.contents("requirements.txt", head), pin
+        ):
             print(f"#{number}: held by patch policy")
             continue
         checks = api.call(f"{REPO_API}/commits/{head}/check-runs?filter=latest&per_page=100")

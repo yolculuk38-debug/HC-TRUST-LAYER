@@ -12,12 +12,14 @@ Copilot subscription. It uses GitHub's repository token and the normal protected
 branch merge API.
 
 The PR must be open, come from Dependabot in this repository, target current
-`main`, and change only the same patch pin for one of `anyio`, `fastapi`,
-`httpx`, `pydantic` or `pytest` in both dependency declarations. The workflow
-checks the current commit's validation, installed wheel, repository gates and
-CodeQL results. It also checks for unresolved review threads and blocking
-reviews. The merge request pins the reviewed head SHA. The workflow does not
-execute code from the PR, add approvals, or change rulesets.
+`main`, and change only one patch pin for `anyio`, `fastapi`, `httpx`,
+`pydantic` or `pytest` in `pyproject.toml` and the same package entry in
+`requirements.txt`. The lock entry must carry new SHA-256 hashes. If an update
+needs to change a second package, merge it through maintainer review after CI.
+The workflow checks the current commit's validation, installed wheel, repository
+gates and CodeQL results. It also checks for unresolved review threads and
+blocking reviews. The merge request pins the reviewed head SHA. The workflow
+does not execute code from the PR, add approvals, or change rulesets.
 
 A `manual-review`, `do-not-merge` or `hold` label stops the automation.
 Missing or non-successful checks, stale branches, larger bumps, unlisted
@@ -36,6 +38,28 @@ GitHub may suppress push-triggered workflows following merges performed with
 its built-in Actions token. This policy therefore requires the complete PR
 checks before merging. A scheduled or manual follow-up scan is separate evidence
 and must not be inferred from the merge.
+
+## Python CI hash lock
+
+Python CI installs only wheels with pinned versions and SHA-256 digests from
+`requirements.txt`. The file covers project, test and build dependencies.
+Local project installs and wheel builds reuse those packages with the package
+index disabled. This verifies downloaded archives against the reviewed lock
+file; it does not establish that upstream code is safe.
+
+For a manual dependency update that needs a new resolution, run this from the
+repository root with Python 3.14 and [uv](https://docs.astral.sh/uv/):
+
+```bash
+python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml", "rb"))["build-system"]["requires"], sep="\n")' |
+  uv pip compile --python-version 3.14 --universal --extra test --no-strip-extras \
+    --no-annotate --no-header --generate-hashes --only-binary :all: \
+    --output-file requirements.txt pyproject.toml -
+```
+
+Review the resulting versions and digests, especially changes to indirect
+dependencies. Keep the file as ordinary pip requirements so Dependabot can
+refresh an individual package pin and its hashes alongside the project manifest.
 
 ## Manual review
 

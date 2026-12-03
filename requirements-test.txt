@@ -1,6 +1,6 @@
 # Test/runtime API dependencies for CI and local validation.
-# GitHub Actions installs the equivalent pyproject test extra with:
-# python -m pip install -e ".[test]"
+# This list is for local experimentation. GitHub Actions uses the hash lock in
+# requirements.txt and then installs the project from the local checkout.
 anyio
 fastapi
 httpx

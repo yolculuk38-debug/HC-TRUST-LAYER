@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'docs/**'
       - 'qr/**'
+      - 'requirements.txt'
+      - '.github/workflows/archive.yml'
 
 permissions:
   contents: read
@@ -37,7 +39,7 @@ jobs:
 
       - name: Install Python Dependencies
         run: >-
-          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip install --ignore-installed --require-hashes --only-binary=:all: -r requirements.txt
 
       - name: Normalize Records
         run: python src/normalize_records.py

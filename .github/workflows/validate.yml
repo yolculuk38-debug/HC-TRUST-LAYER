@@ -57,7 +57,7 @@ jobs:
 
       - name: Install dependencies
         run: >-
-          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip install --ignore-installed --require-hashes --only-binary=:all: -r requirements.txt
 
       - name: Validate records against shared schema contract
         run: PYTHONPATH=src python -m hc_trust.cli validate-records records
@@ -102,7 +102,11 @@ jobs:
           python-version: '3.14'
 
       - name: Install runtime/API test dependencies
-        run: python -m pip install -e ".[test]"
+        run: >-
+          python -m pip install --ignore-installed --require-hashes --only-binary=:all: -r requirements.txt
+
+      - name: Install local package using locked dependencies
+        run: python -m pip install --no-index --no-build-isolation --check-build-dependencies -e ".[test]"
 
       - name: Run runtime/API pytest suite
         run: >-

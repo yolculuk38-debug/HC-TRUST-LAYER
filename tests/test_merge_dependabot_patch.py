@@ -12,6 +12,11 @@ from scripts.merge_dependabot_patch import (
 )
 
 BASE, HEAD = "a" * 40, "b" * 40
+OLD_LOCK = "pydantic==2.14.3 \\\n    --hash=sha256:" + "0" * 64 + "\n"
+NEW_LOCK = (
+    "pydantic==2.14.4 \\\n    --hash=sha256:" + "1" * 64
+    + " \\\n    --hash=sha256:" + "2" * 64 + "\n"
+)
 
 
 @pytest.mark.parametrize(
@@ -54,6 +59,7 @@ class FakeGitHub:
         self.writes = []
         self.requests_for_pr = 0
         self.move_head = False
+        self.new_lock = NEW_LOCK
 
     def call(self, path, *, method="GET", data=None):
         if method != "GET":
@@ -77,7 +83,9 @@ class FakeGitHub:
 
     def contents(self, path, sha):
         pin = "pydantic==2.14.3" if sha == BASE else "pydantic==2.14.4"
-        return f'  "{pin}",\n' if path == "pyproject.toml" else f"{pin}\n"
+        if path == "pyproject.toml":
+            return f'  "{pin}",\n'
+        return OLD_LOCK if sha == BASE else self.new_lock
 
     def main(self):
         return BASE
@@ -114,6 +122,24 @@ def test_eligible_patch_uses_the_checked_head_for_squash():
     assert api.writes == [
         (f"{REPO_API}/pulls/123/merge", "PUT", {"sha": HEAD, "merge_method": "squash"})
     ]
+
+
+@pytest.mark.parametrize(
+    "lock",
+    [
+        NEW_LOCK.replace("2.14.4", "2.14.5"),
+        NEW_LOCK.replace("1" * 64, "0" * 64),
+        "pydantic==2.14.4\n",
+        NEW_LOCK.replace("--hash=sha256:", "--hash=md5:"),
+        NEW_LOCK + "--extra-index-url https://example.invalid\n",
+        NEW_LOCK + "pydantic-core==2.50.6 --hash=sha256:" + "3" * 64 + "\n",
+    ],
+)
+def test_unexpected_lock_changes_hold_the_pr(lock):
+    api = FakeGitHub()
+    api.new_lock = lock
+    run(api, dry_run=False)
+    assert not api.writes
 
 
 def test_head_moving_before_merge_is_rejected():

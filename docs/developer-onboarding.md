@@ -47,14 +47,13 @@ On Windows PowerShell, activate the environment with:
 Install the repository dependencies from the repository root:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
 ```
 
 For editable package installs used by runtime/API tests, contributors may also use:
 
 ```bash
-python -m pip install -e ".[test]"
+python -m pip install --no-index --no-build-isolation --check-build-dependencies -e ".[test]"
 ```
 
 ## Local Test Environment
