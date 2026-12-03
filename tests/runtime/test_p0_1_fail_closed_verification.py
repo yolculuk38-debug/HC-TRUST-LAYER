@@ -18,6 +18,7 @@ from hc_trust.hashing import (
     calculate_content_hash,
     calculate_qr_payload_hash,
 )
+from hc_trust.verification import RecordSchemaError
 
 
 def _sha256(content: object) -> str:
@@ -202,7 +203,49 @@ async def test_get_missing_record_uses_no_fabricated_hash_marker(client: httpx.A
     assert payload["trust_state"] == "UNRESOLVED"
     assert payload["schema_valid"] is False
     assert payload["hash_verified"] is False
+    assert payload["canonical_checks"] == {
+        "schema": "not_checked", "content_hash": "not_checked", "withheld_reason": None,
+    }
     assert QUEUE_STORE.verification_queue[-1]["qr_input"] == "hc://missing"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("case", "schema", "content_hash"),
+    [
+        ("valid", "pass", "pass"),
+        ("invalid_schema_instance", "fail", "pass"),
+        ("mismatching_digest", "pass", "fail"),
+        ("schema_unavailable", "not_checked", "pass"),
+    ],
+)
+async def test_api_preserves_independent_record_check_outcomes(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch,
+    case: str, schema: str, content_hash: str,
+) -> None:
+    record_id = "HC-CHECKS-2026-0001"
+    record = _canonical_record(record_id, "ordinary audit record")
+    if case == "invalid_schema_instance":
+        record["created_at"] = "invalid-date"
+    if case == "mismatching_digest":
+        record["content_hash"] = "0" * 64
+    if case == "schema_unavailable":
+        def unavailable(_schema_path: object) -> None:
+            raise RecordSchemaError("record_schema_missing")
+
+        monkeypatch.setattr("hc_trust.verification.load_schema", unavailable)
+    monkeypatch.setattr(verify_route, "PIPELINE", ValidatorPipeline(canonical_records={record_id: record}))
+
+    response = await client.get(f"/qr/{record_id}")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["canonical_checks"] == {
+        "schema": schema, "content_hash": content_hash, "withheld_reason": None,
+    }
+    assert payload["schema_valid"] is (schema == "pass")
+    assert payload["hash_verified"] is (content_hash == "pass")
+    assert payload["truth_guarantee"] is False
 
 
 @pytest.mark.anyio
@@ -390,6 +433,13 @@ async def test_high_risk_structured_qr_never_promotes_valid_canonical_results(
     assert expected_reason in payload["qr_risk_reasons"]
     assert payload["schema_valid"] is False
     assert payload["hash_verified"] is False
+    assert payload["canonical_checks"] == {
+        "schema": "withheld",
+        "content_hash": "withheld",
+        "withheld_reason": (
+            "qr_input_not_bound" if expected_reason == "structured_payload_invalid" else "qr_risk"
+        ),
+    }
     assert payload["trust_state"] == "REVIEW_REQUIRED"
     assert payload["human_review_recommended"] is True
     assert [item["reason"] for item in QUEUE_STORE.escalation_queue] == ["qr_spoof_risk"]

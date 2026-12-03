@@ -143,8 +143,18 @@ The advisory QR verification response also exposes canonical record lookup diagn
   `malformed`, `duplicate_record_id`, `schema_invalid`, `record_id_mismatch`,
   `hash_missing`, `hash_unverifiable`, `hash_mismatch`, or `verified`. Schema conformance,
   requested-record binding, and digest verification remain separate signals.
-- `schema_valid`: public-safe boolean indicating whether the advisory runtime bridge accepted the loaded record shape for the requested record id.
-- `hash_verified`: public-safe boolean indicating whether the loaded record `content_hash` matched deterministic SHA-256 evaluation.
+- `schema_valid` and `hash_verified`: existing public booleans, true only for a
+  published pass for the corresponding check.
+- `canonical_checks`: separate `schema` and `content_hash` outcomes
+  (`pass`, `fail`, `not_checked`, or `withheld`). A missing or unavailable
+  prerequisite is `not_checked`; a performed check that rejects the evidence is
+  `fail`. For `withheld`, neither underlying check outcome is promoted, and
+  `withheld_reason` is `qr_input_not_bound`, `qr_risk`, or
+  `record_id_mismatch`. Otherwise it is `null`. Withholding does not indicate
+  whether a check was performed.
+
+`canonical_lookup_status` is a legacy aggregate diagnostic. Use
+`canonical_checks` to distinguish the outcomes for the requested record.
 
 These fields are diagnostics only. They do not approve trust, do not mutate canonical records, do not change trust-state policy, and do not replace human-supervised validation.
 

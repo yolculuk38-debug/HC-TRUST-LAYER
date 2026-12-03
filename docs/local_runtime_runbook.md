@@ -6,18 +6,44 @@ The local runtime is for developer/operator evaluation and human-supervised vali
 
 ## 1) Install dependencies
 
-From the repository root:
+From the repository root with Python 3.14:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
 ```
 
-## 2) Start the local advisory runtime
+## 2) Try the runtime without opening a port
 
-Use the local-only runtime command:
+The locked environment includes HTTPX and FastAPI. Run this check from the
+repository root to verify that the application can load and report canonical
+record checks:
+
+```bash
+PYTHONPATH=src python - <<'PY'
+import asyncio
+import httpx
+from hc_runtime.app import create_app
+
+async def main():
+    transport = httpx.ASGITransport(app=create_app())
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        response = await client.get("/qr/HC-EXAMPLE-2026-0001")
+        response.raise_for_status()
+        result = response.json()
+        assert result["truth_guarantee"] is False
+        print(result["canonical_checks"])
+
+asyncio.run(main())
+PY
+```
+
+## Start a loopback server (optional)
+
+The package lock does not install the Uvicorn executable. If Uvicorn is already
+provisioned in your local development environment, you can run the HTTP
+examples in sections 3–6 against this loopback server:
 
 ```bash
 PYTHONPATH=src uvicorn hc_runtime.app:create_app --factory --host 127.0.0.1 --port 8000

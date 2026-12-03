@@ -37,6 +37,7 @@ QR_VERIFICATION_RESPONSE_KEYS: tuple[str, ...] = (
     "canonical_lookup_status",
     "schema_valid",
     "hash_verified",
+    "canonical_checks",
     "qr_scan_summary",
 )
 

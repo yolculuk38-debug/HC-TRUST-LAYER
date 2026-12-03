@@ -56,7 +56,15 @@ This shape is intentionally narrow because the GET route does not run the QR val
 - `canonical_lookup_status`
 - `schema_valid`
 - `hash_verified`
+- `canonical_checks`
 - `qr_scan_summary`
+
+`canonical_checks` reports `schema` and `content_hash` independently as
+`pass`, `fail`, `not_checked`, or `withheld`. The `withheld_reason` is
+`qr_input_not_bound`, `qr_risk`, or `record_id_mismatch` when public
+promotion is withheld, and `null` otherwise. A withheld result makes no
+claim about whether the underlying check ran. The earlier boolean fields
+remain true only for published passes.
 
 Malformed POST payload handling has a separate public-safe response shape that preserves the base route-scoped keys and adds:
 

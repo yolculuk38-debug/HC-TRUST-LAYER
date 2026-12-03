@@ -57,6 +57,14 @@ def _qr_input_valid(*, record_id: str, qr_input: str) -> bool:
     )
 
 
+def _public_check_status(*, checked: bool, passed: bool, withheld: bool) -> str:
+    if withheld:
+        return "withheld"
+    if not checked:
+        return "not_checked"
+    return "pass" if passed else "fail"
+
+
 def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
     QUEUE_STORE.enqueue_verification({"record_id": record_id, "qr_input": qr_input})
 
@@ -73,20 +81,30 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
 
     high_or_incident = risk_level in {QRRiskLevel.HIGH, QRRiskLevel.INCIDENT}
     qr_input_valid = _qr_input_valid(record_id=record_id, qr_input=qr_input)
-    qr_input_promotable = qr_input_valid and not high_or_incident
-    canonical_lookup_status = pipeline_result["canonical_bridge"]["lookup_status"]
-    schema_valid = bool(
-        qr_input_promotable
-        and pipeline_result["canonical_bridge"]["record_id_match"]
-        and pipeline_result["schema_result"]["checked"]
-        and pipeline_result["schema_result"]["valid"]
-    )
-    hash_verified = bool(
-        qr_input_promotable
-        and pipeline_result["canonical_bridge"]["record_id_match"]
-        and pipeline_result["hash_result"]["checked"]
-        and pipeline_result["hash_result"]["hash_verified"]
-    )
+    bridge = pipeline_result["canonical_bridge"]
+    canonical_lookup_status = bridge["lookup_status"]
+    withheld_reason = None
+    if not qr_input_valid:
+        withheld_reason = "qr_input_not_bound"
+    elif high_or_incident:
+        withheld_reason = "qr_risk"
+    elif bridge["found"] and not bridge["malformed"] and not bridge["record_id_match"]:
+        withheld_reason = "record_id_mismatch"
+    canonical_checks = {
+        "schema": _public_check_status(
+            checked=pipeline_result["schema_result"]["checked"],
+            passed=pipeline_result["schema_result"]["valid"],
+            withheld=withheld_reason is not None,
+        ),
+        "content_hash": _public_check_status(
+            checked=pipeline_result["hash_result"]["checked"],
+            passed=pipeline_result["hash_result"]["hash_verified"],
+            withheld=withheld_reason is not None,
+        ),
+        "withheld_reason": withheld_reason,
+    }
+    schema_valid = canonical_checks["schema"] == "pass"
+    hash_verified = canonical_checks["content_hash"] == "pass"
     replay_for_decision = replay_warning
 
     trust_state, warnings = DECISION_ENGINE.classify(
@@ -203,6 +221,7 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
     payload["canonical_lookup_status"] = canonical_lookup_status
     payload["schema_valid"] = schema_valid
     payload["hash_verified"] = hash_verified
+    payload["canonical_checks"] = canonical_checks
     payload["qr_scan_summary"] = {
         "warning_count": len(warnings),
         "risk_reason_count": len(spoof_protection.risk_reasons),
