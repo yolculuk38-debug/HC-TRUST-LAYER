@@ -17,9 +17,10 @@ def test_hc_review_window_marker_is_advisory_and_comment_only() -> None:
     assert "pull_request:" not in text
     assert "pull_request_target:" not in text
     assert "automatic PR triggers are disabled" in text
-    assert "contents: read" in text
-    assert "pull-requests: read" in text
-    assert "issues: write" in text
+    assert "permissions: {}" in text
+    assert "    permissions:\n      issues: write" in text
+    assert "contents: read" not in text
+    assert "pull-requests: read" not in text
     assert "actions/checkout" not in text
 
     for forbidden in (

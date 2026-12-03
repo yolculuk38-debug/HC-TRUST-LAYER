@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +111,7 @@ def test_workflow_is_manual_only_and_read_only():
     assert "pull-requests: write" not in workflow
     assert "contents: write" not in workflow
     assert "permissions:\n  contents: read" in workflow
-    assert "actions/upload-artifact@v7" in workflow
+    assert re.search(r"uses: actions/upload-artifact@[0-9a-f]{40}\b", workflow)
     assert "hc-signal-watch-live-rss-dry-run.json" in workflow
     assert "hc-signal-watch-live-rss-dry-run.md" in workflow
     assert "GITHUB_STEP_SUMMARY" in workflow

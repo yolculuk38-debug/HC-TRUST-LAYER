@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic stale GitHub Actions version guard for HC-TRUST-LAYER."""
+"""Check GitHub Actions versions and optional commit pins."""
 
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Iterable
 
 DEFAULT_WORKFLOWS_DIR = Path(".github/workflows")
-USES_RE = re.compile(r"\buses:\s*([^\s#]+)")
+USES_RE = re.compile(r"^[ \t]*(?:-[ \t]+)?uses:[ \t]*([^\s#]+)(?:[ \t]+#[ \t]*(v[0-9]+(?:\.[0-9]+){0,2})\b)?")
+FULL_COMMIT_SHA = re.compile(r"[0-9a-f]{40}", re.IGNORECASE)
 
 # Explicit denylist for GitHub-maintained action versions known or expected to
 # emit Node.js 20 runtime deprecation warnings in repository-controlled
@@ -96,14 +97,22 @@ def workflow_files(workflows_dir: Path) -> list[Path]:
     )
 
 
+def action_refs(path: Path) -> Iterable[tuple[int, str, str | None]]:
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        match = USES_RE.match(line)
+        if match:
+            yield line_no, match.group(1).strip('"\''), match.group(2)
+
+
 def scan_file(path: Path) -> list[Finding]:
     findings: list[Finding] = []
-    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-        match = USES_RE.search(line)
-        if not match:
-            continue
-        reference = match.group(1).strip('"\'')
-        deprecated = deprecated_replacement(reference)
+    for line_no, reference, version_hint in action_refs(path):
+        parsed = split_action_reference(reference)
+        if parsed and FULL_COMMIT_SHA.fullmatch(parsed[1]) and version_hint:
+            labelled_ref = f"{parsed[0]}@{version_hint}"
+        else:
+            labelled_ref = reference
+        deprecated = deprecated_replacement(labelled_ref)
         if deprecated:
             deprecated_major, replacement = deprecated
             findings.append(
@@ -135,6 +144,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_WORKFLOWS_DIR,
         help="Directory containing GitHub Actions workflow .yml/.yaml files.",
     )
+    parser.add_argument(
+        "--require-pins",
+        action="store_true",
+        help="Reject external Action and reusable workflow references without full commit SHAs.",
+    )
     return parser
 
 
@@ -146,6 +160,20 @@ def main(argv: Iterable[str] | None = None) -> int:
             print(finding.render())
         print("ERROR: stale GitHub Actions versions detected")
         return 1
+    if args.require_pins:
+        missing_pins = []
+        for path in workflow_files(args.workflows_dir):
+            for line_no, ref, _ in action_refs(path):
+                if ref.startswith(("./", "docker://")):
+                    continue
+                pinned = split_action_reference(ref)
+                if not pinned or not FULL_COMMIT_SHA.fullmatch(pinned[1]):
+                    missing_pins.append(f"{path}:{line_no}: {ref}")
+        if missing_pins:
+            for item in missing_pins:
+                print(f"ERROR: expected a full commit SHA: {item}")
+            return 1
+        print("OK: external Action and reusable workflow references use full commit SHAs")
     print("OK: no explicitly deprecated GitHub Actions versions detected")
     return 0
 
