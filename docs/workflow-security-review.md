@@ -12,9 +12,13 @@ Workflows with write permissions can change repository state, PR state, labels, 
 
 Current workflows with explicit write scopes:
 
-- `auto-hash.yml`: uses `contents: write` to commit generated SHA-256 hash files after verified record changes.
-- `pr-risk-labeler.yml`: uses `pull-requests: write` and `issues: write` to classify PR risk, apply `manual-review`, and remove stale `auto-merge` labels when present. It must never add an `auto-merge` label or enable merge automation.
-- `dependabot-patch-merge.yml`: uses `contents: write` for the limited [dependency update policy](security/dependency-update-policy.md). It runs trusted `main` code and reads PR evidence without running PR code.
+- `auto-hash.yml`: only the hash job has `contents: write`; checkout does not persist credentials, and the push uses its step token.
+- `pr-risk-labeler.yml`: the label job uses `pull-requests: write` for PR labels. It uses the existing `manual-review` label and removes stale `auto-merge` labels. It does not create or edit repository label definitions.
+- `dependabot-patch-merge.yml`: uses `contents: write` for the limited [dependency update policy](security/dependency-update-policy.md). It runs trusted `main` code and reads PR evidence without running PR code. Its dry-run job has read-only scopes.
+- `hc-repo-inventory.yml`: the PR inventory is read-only. Only the separate push or manual job on `main` can write attestations for inventory artifacts from that run.
+- `hc-review-window-marker.yml`: only the manual marker job has `issues: write` for its issue comment.
+
+Action and reusable workflow references in repository workflows are pinned to full commits. Keep the upstream release tag in a comment for the existing version guard. When updating a pin, verify the target commit in the upstream action repository.
 
 ## 2. Workflows using pull_request_target
 

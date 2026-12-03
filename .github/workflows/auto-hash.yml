@@ -6,9 +6,7 @@ on:
     paths:
       - 'records/verified/**.md'
 
-permissions:
-  contents: write
-
+permissions: {}
 
 concurrency:
   # Cancel superseded runs on the same ref to prevent duplicate executions and non-deterministic outcomes.
@@ -17,15 +15,17 @@ concurrency:
 
 jobs:
   generate-hashes:
+    permissions:
+      contents: write
     # Bound workflow runtime to reduce abuse/DoS risk from stalled jobs.
     timeout-minutes: 20
     runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Generate SHA-256 hash files
         run: |
@@ -46,6 +46,8 @@ jobs:
           done
 
       - name: Commit generated hash files
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
@@ -56,5 +58,5 @@ jobs:
             echo "No hash changes to commit."
           else
             git commit -m "Auto-generate SHA-256 hash files"
-            git push
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push
           fi

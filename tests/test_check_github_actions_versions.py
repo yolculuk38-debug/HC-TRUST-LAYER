@@ -158,3 +158,24 @@ def test_guard_is_local_and_network_free() -> None:
 
     for network_marker in ("urllib", "requests", "http.client", "socket", "urlopen"):
         assert network_marker not in source
+
+
+
+def test_require_pins_rejects_moving_refs_and_allows_local_steps(tmp_path, capsys):
+    workflow = tmp_path / "pins.yml"
+    header = "jobs:\n  check:\n    steps:\n"
+    checkout = "      - uses: actions/checkout@"
+    local = "      - uses: ./.github/actions/example\n"
+
+    _write_workflow(workflow, header + local + checkout + "v7\n")
+    assert guard.main(["--workflows-dir", str(tmp_path), "--require-pins"]) == 1
+    assert "expected a full commit SHA: " in capsys.readouterr().out
+
+    _write_workflow(workflow, header + local + checkout + "1" * 40 + " # v7\n")
+    assert guard.main(["--workflows-dir", str(tmp_path), "--require-pins"]) == 0
+
+
+def test_stale_release_hint_is_visible_on_pinned_action(tmp_path):
+    workflow = tmp_path / "pinned.yml"
+    _write_workflow(workflow, f"      - uses: actions/checkout@{'1' * 40} # v6.1.2\n")
+    assert guard.scan_file(workflow)[0].deprecated_major == "v6"

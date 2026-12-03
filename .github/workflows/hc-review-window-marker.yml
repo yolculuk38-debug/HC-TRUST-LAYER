@@ -12,10 +12,7 @@ on:
         description: Optional head SHA to show in the advisory marker
         required: false
 
-permissions:
-  contents: read
-  pull-requests: read
-  issues: write
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr_number }}
@@ -23,12 +20,14 @@ concurrency:
 
 jobs:
   marker:
+    permissions:
+      issues: write
     name: Update advisory PR marker
     timeout-minutes: 5
     runs-on: ubuntu-22.04
     steps:
       - name: Create or update HC Review Window marker
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const fs = require('fs');

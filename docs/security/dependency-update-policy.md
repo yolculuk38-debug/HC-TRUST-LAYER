@@ -27,7 +27,8 @@ Dependabot run lacks CodeQL results, let GitHub finish the analyses or refresh
 the PR with a maintainer; never interpret a neutral result as a pass.
 
 Use the workflow's **Run workflow** option with **dry_run** enabled to inspect
-why an open PR is held without merging it. The workflow log records merge
+why an open PR is held without merging it. This run receives no repository
+write permissions. The workflow log records merge
 results; GitHub's PR timeline is the persistent merge record. Disable this
 workflow in GitHub Actions to pause automatic merges.
 

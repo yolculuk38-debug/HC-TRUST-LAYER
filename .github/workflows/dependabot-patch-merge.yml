@@ -17,8 +17,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  dry-run:
+    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Evaluate open PRs without merging
+        env:
+          HC_MERGE_TOKEN: ${{ github.token }}
+          HC_DRY_RUN: 'true'
+        run: python3 scripts/merge_dependabot_patch.py
+
   review-and-merge:
-    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main'
+    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -32,5 +50,5 @@ jobs:
       - name: Evaluate exact-commit evidence and merge at most one patch
         env:
           HC_MERGE_TOKEN: ${{ github.token }}
-          HC_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          HC_DRY_RUN: 'false'
         run: python3 scripts/merge_dependabot_patch.py
