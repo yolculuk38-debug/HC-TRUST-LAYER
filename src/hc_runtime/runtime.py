@@ -14,7 +14,7 @@ from hc_trust.hashing import (
     ContentHashError,
     calculate_record_content_hash,
 )
-from hc_trust.verification import validate_record_payload
+from hc_trust.verification import check_record_payload_schema
 
 
 class ValidatorPipeline:
@@ -58,8 +58,10 @@ class ValidatorPipeline:
             "found": False,
             "record_id_match": False,
             "malformed": False,
+            "schema_checked": False,
             "schema_valid": False,
             "content_hash_present": False,
+            "hash_checked": False,
             "hash_verified": False,
             "lookup_status": "not_configured",
             "warnings": warnings,
@@ -96,13 +98,19 @@ class ValidatorPipeline:
         result["content_hash_present"] = isinstance(record_snapshot.get("content_hash"), str) and bool(
             record_snapshot.get("content_hash", "").strip()
         )
-        result["schema_valid"], schema_errors = validate_record_payload(record_snapshot)
+        schema_status, schema_errors = check_record_payload_schema(record_snapshot)
+        result["schema_checked"] = schema_status != "not_checked"
+        result["schema_valid"] = schema_status == "pass"
 
         if not result["record_id_match"]:
             warnings.append("Canonical record id does not match the advisory runtime lookup id.")
         if not result["schema_valid"]:
             result["lookup_status"] = "schema_invalid"
-            warnings.append("Canonical record schema validation failed within advisory-only runtime boundaries.")
+            warnings.append(
+                "Canonical record schema could not be checked within advisory-only runtime boundaries."
+                if not result["schema_checked"]
+                else "Canonical record schema validation failed within advisory-only runtime boundaries."
+            )
             warnings.extend(f"Canonical record schema error: {error}." for error in schema_errors)
         elif not result["record_id_match"]:
             result["lookup_status"] = "record_id_mismatch"
@@ -123,6 +131,7 @@ class ValidatorPipeline:
                 f"Canonical record content hash verification could not be performed: {exc.reason}."
             )
             return result
+        result["hash_checked"] = True
         result["hash_verified"] = calculated_hash == record_snapshot["content_hash"]
         if not result["hash_verified"]:
             result["lookup_status"] = "hash_mismatch"
@@ -133,7 +142,7 @@ class ValidatorPipeline:
         return result
 
     def _schema_validation_hook(self, *, qr_input: str, bridge_result: dict[str, Any]) -> dict[str, Any]:
-        checked = bridge_result["lookup_status"] not in {"not_configured", "missing", "malformed", "duplicate_record_id"}
+        checked = bridge_result["schema_checked"]
         return {
             "checked": checked,
             "placeholder": True,
@@ -143,15 +152,7 @@ class ValidatorPipeline:
         }
 
     def _hash_verification_hook(self, *, qr_input: str, bridge_result: dict[str, Any]) -> dict[str, Any]:
-        checked = (
-            bridge_result["found"]
-            and not bridge_result["malformed"]
-            and bridge_result["content_hash_present"]
-            and bridge_result["lookup_status"] in {"verified", "hash_mismatch"}
-        )
-        # A schema-invalid record can still have usable content and a digest.
-        if bridge_result["lookup_status"] in {"schema_invalid", "record_id_mismatch"}:
-            checked = bridge_result["content_hash_present"] and bridge_result["hash_verified"]
+        checked = bridge_result["hash_checked"]
         return {
             "checked": checked,
             "placeholder": True,

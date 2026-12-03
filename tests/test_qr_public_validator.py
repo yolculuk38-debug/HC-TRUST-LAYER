@@ -65,12 +65,14 @@ def write_record(path, record_id, content="Combined local validator content"):
         "author": "Human reviewer",
         "content": content,
         "content_hash": content_hash(content),
+        "content_hash_profile": "hc-content-sha256-v2",
         "created_at": "2026-01-01T00:00:00Z",
         "hash": "",
         "id": record_id,
         "prev_hash": "",
         "record_id": record_id,
         "record_type": "ai_witness",
+        "schema_version": "hc-record-v1",
         "source": "HC-TRUST-LAYER test",
         "status": "pending",
         "timestamp": "2026-01-01T00:00:00Z",
@@ -81,6 +83,12 @@ def write_record(path, record_id, content="Combined local validator content"):
     }
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
+
+
+def copy_record_schema(root):
+    schema = root / "schema/record-v1.schema.json"
+    schema.parent.mkdir()
+    schema.write_bytes((ROOT / "schema/record-v1.schema.json").read_bytes())
 
 
 def assert_combined_shape(result):
@@ -96,6 +104,7 @@ def assert_combined_shape(result):
 
 
 def test_combined_valid_qr_payload_matching_local_record(tmp_path):
+    copy_record_schema(tmp_path)
     record_id = "HC-COMBINED-2026-0001"
     record = write_record(tmp_path / "records" / "pending" / f"{record_id}.json", record_id)
     payload = bridge_payload(record_id, record["content_hash"])
@@ -111,6 +120,7 @@ def test_combined_valid_qr_payload_matching_local_record(tmp_path):
     assert isinstance(result["local_validator"], dict)
     assert result["local_validator"]["status"] == "found"
     assert result["local_validator"]["record_id"] == record_id
+    assert result["local_validator"]["schema_validation"]["status"] == "pass"
 
 
 def test_combined_payload_content_hash_mismatch(tmp_path):
@@ -181,12 +191,8 @@ def test_combined_result_reads_one_record_for_lookup_schema_hash_and_bridge(monk
 
     record_id = "HC-SINGLELOOKUP-2026-0001"
     record_path = tmp_path / "records/pending/one.json"
+    copy_record_schema(tmp_path)
     record = write_record(record_path, record_id)
-    record.update(schema_version="hc-record-v1", content_hash_profile="hc-content-sha256-v2")
-    record_path.write_text(json.dumps(record), encoding="utf-8")
-    schema_path = tmp_path / "schema/record-v1.schema.json"
-    schema_path.parent.mkdir()
-    schema_path.write_bytes((ROOT / "schema/record-v1.schema.json").read_bytes())
     payload = bridge_payload(record_id, record["content_hash"])
     scan = public_validator_lookup._iter_allowed_json_paths
     open_path = Path.open
@@ -219,7 +225,8 @@ def test_combined_no_network_calls(monkeypatch, tmp_path):
     monkeypatch.setattr(socket, "create_connection", fail_network)
     monkeypatch.setattr(urllib.request, "urlopen", fail_network)
 
-    record_id = "HC-COMBINED-NONETWORK-2026-0001"
+    copy_record_schema(tmp_path)
+    record_id = "HC-NONETWORK-2026-0001"
     record = write_record(tmp_path / "records" / "pending" / f"{record_id}.json", record_id)
     payload = bridge_payload(record_id, record["content_hash"])
 
