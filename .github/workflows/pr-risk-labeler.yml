@@ -17,7 +17,7 @@ jobs:
   label:
     permissions:
       contents: read
-      issues: write
+      pull-requests: write
     # Bound workflow runtime to reduce abuse/DoS risk from stalled jobs.
     timeout-minutes: 20
     runs-on: ubuntu-22.04
@@ -49,8 +49,6 @@ jobs:
 
           require_manual_review() {
             if ! grep -Fxq manual-review <<< "$present_labels"; then
-              gh label create manual-review --repo "$GITHUB_REPOSITORY" --color B60205 \
-                --description "Requires human review" || true
               gh api --method POST "$labels_api" -f 'labels[]=manual-review' --silent ||
                 echo "::warning::Could not apply the manual-review label."
             fi

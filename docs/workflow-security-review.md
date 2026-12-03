@@ -13,7 +13,7 @@ Workflows with write permissions can change repository state, PR state, labels, 
 Current workflows with explicit write scopes:
 
 - `auto-hash.yml`: only the hash job has `contents: write`; checkout does not persist credentials, and the push uses its step token.
-- `pr-risk-labeler.yml`: the label job uses `issues: write` for the issue labels API. It applies `manual-review` and removes stale `auto-merge` labels.
+- `pr-risk-labeler.yml`: the label job uses `pull-requests: write` for PR labels. It uses the existing `manual-review` label and removes stale `auto-merge` labels. It does not create or edit repository label definitions.
 - `dependabot-patch-merge.yml`: uses `contents: write` for the limited [dependency update policy](security/dependency-update-policy.md). It runs trusted `main` code and reads PR evidence without running PR code. Its dry-run job has read-only scopes.
 - `hc-repo-inventory.yml`: the PR inventory is read-only. Only the separate push or manual job on `main` can write attestations for inventory artifacts from that run.
 - `hc-review-window-marker.yml`: only the manual marker job has `issues: write` for its issue comment.
