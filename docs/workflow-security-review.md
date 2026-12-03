@@ -14,25 +14,20 @@ Current workflows with explicit write scopes:
 
 - `auto-hash.yml`: uses `contents: write` to commit generated SHA-256 hash files after verified record changes.
 - `pr-risk-labeler.yml`: uses `pull-requests: write` and `issues: write` to classify PR risk, apply `manual-review`, and remove stale `auto-merge` labels when present. It must never add an `auto-merge` label or enable merge automation.
-- `hc-control-bot-advisory-comment.yml`: uses `issues: write` to post or update a single advisory HC Control Bot PR comment. It checks out the trusted base revision and remains advisory-only.
 - `dependabot-patch-merge.yml`: uses `contents: write` for the limited [dependency update policy](security/dependency-update-policy.md). It runs trusted `main` code and reads PR evidence without running PR code.
 
 ## 2. Workflows using pull_request_target
 
 `pull_request_target` workflows run with base-repository context and must be reviewed carefully, especially when they can write comments, labels, PR metadata, or merge settings.
 
-Current workflows using `pull_request_target`:
-
-- `hc-control-bot-advisory-comment.yml`
-
-Manual review should confirm this workflow does not check out, import, execute, source, or evaluate untrusted pull request branch code with elevated token permissions. Its current design checks out the trusted base revision and reads changed file paths through the GitHub API.
+No current workflow uses `pull_request_target`. The former HC Control Bot comment job duplicated the path scan and required permission to write PR comments. The read-only `hc-control-bot-report.yml` workflow still supplies the path report and artifacts.
 
 ## 3. Workflows that can affect labels, comments, merge posture, or artifacts
 
 The following workflow categories affect review routing, advisory visibility, merge expectations, or generated artifacts:
 
 - Label and PR routing: `pr-risk-labeler.yml`.
-- Advisory comment output: `hc-control-bot-advisory-comment.yml`.
+- Advisory PR path reports: `hc-control-bot-report.yml`.
 - Merge posture reporting: `docs-auto-merge.yml`, `enable-auto-merge.yml`, `safe-auto-merge.yml`, `policy-evaluation.yml`, `governance-preflight.yml`.
 - Generated hash commits: `auto-hash.yml`.
 - Uploaded artifacts: `validate.yml`, `terminology-autofix-suggest.yml`.
@@ -52,6 +47,7 @@ Current read-only/report-only workflow examples include:
 - `docs-drift.yml`
 - `enable-auto-merge.yml`
 - `governance-preflight.yml`
+- `hc-control-bot-report.yml`
 - `policy-evaluation.yml`
 - `pr-scope-guard.yml`
 - `safe-auto-merge.yml`
@@ -65,12 +61,12 @@ Read-only status does not remove the need to review changed workflow logic, espe
 
 ## 5. Auto-merge boundary
 
-Native or workflow-enabled auto-merge is not part of the current HC-TRUST-LAYER operating boundary.
+The [Dependabot patch policy](security/dependency-update-policy.md) defines the limited automated merge exception for eligible dependency updates.
 
 - `docs-auto-merge.yml` is report-only and read-only.
 - `enable-auto-merge.yml` is report-only and read-only.
 - `safe-auto-merge.yml` is report-only and read-only.
-- Human review and human merge remain required.
+- Other changes follow the human review and merge requirements.
 
 ## 6. Manual review expectations for `.github/workflows` changes
 
