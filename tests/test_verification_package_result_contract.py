@@ -6,7 +6,11 @@ import shutil
 import pytest
 
 from hc_trust.cli import main
-from hc_trust.verification_package import verify_verification_package
+from hc_trust.verification_package import (
+    VerificationPackageStatus,
+    _build_response,
+    verify_verification_package,
+)
 
 
 @pytest.mark.parametrize(
@@ -65,3 +69,39 @@ def test_local_result_agrees_across_sdk_json_and_summary(tmp_path, capsys, scena
     assert f"result_contract_version: {sdk['result_contract_version']}" in lines
     for name, value in sdk["result_dimensions"].items():
         assert f"{name}: {value}" in lines
+
+
+def test_reserved_review_required_result_agrees_across_sdk_json_and_summary(tmp_path, capsys, monkeypatch):
+    # V1 inputs cannot produce this reserved result. Exercise its presentation
+    # using the real result builder and a synthetic package diagnostic.
+    sdk = _build_response(
+        status=VerificationPackageStatus.REVIEW_REQUIRED,
+        package_root=tmp_path,
+        manifest_path=tmp_path / "manifest.json",
+        files=[],
+        issuer_proof={},
+        timestamp_proof={},
+        witness_proof={},
+        missing_evidence=[],
+        conflicting_evidence=[],
+        warnings=["synthetic_review_warning"],
+    )
+    assert sdk["status"] == sdk["result_dimensions"]["integrity"] == "REVIEW_REQUIRED"
+    assert sdk["verified"] is False
+    assert sdk["human_review_required"] is True
+    assert sdk["human_final_authority"] is True
+    assert sdk["truth_guarantee"] is False
+
+    monkeypatch.setattr("hc_trust.cli.verify_verification_package", lambda _: sdk)
+    assert main(["verify-package", str(tmp_path)]) == 1
+    assert json.loads(capsys.readouterr().out) == sdk
+    assert main(["verify-package", str(tmp_path), "--summary"]) == 1
+    assert {
+        "status: REVIEW_REQUIRED",
+        "integrity: REVIEW_REQUIRED",
+        "verified: false",
+        "human_review_required: true",
+        "human_final_authority: true",
+        "truth_guarantee: false",
+        "warnings: synthetic_review_warning",
+    }.issubset(capsys.readouterr().out.splitlines())

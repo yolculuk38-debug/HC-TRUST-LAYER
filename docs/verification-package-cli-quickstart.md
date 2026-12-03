@@ -118,7 +118,9 @@ public_safe: true
 truth_guarantee: false
 ```
 
-Exit code `0` is scoped to a `VERIFIED` local package-integrity result; exit code `1` is returned for `INVALID` or `REVIEW_REQUIRED`. The `human_review_required: false` field means this hash-core response did not flag the package as incomplete or conflicting. It does not remove human review for consequential interpretation.
+The current V1 package verifier returns `VERIFIED` with exit code `0` when the local integrity checks pass, or `INVALID` with exit code `1` when evidence is missing or conflicting. `REVIEW_REQUIRED` is reserved in the result contract and also maps to exit code `1`. An empty file list is `INVALID` under the V1 manifest schema.
+
+`human_review_required` describes the integrity result. A `VERIFIED` result sets this field to `false` and preserves `human_final_authority: true` for consequential interpretation.
 
 SDK and JSON consumers can select the result contract using `result_contract_version`; `schema_version` identifies the input manifest. The legacy `status` field is the value of `result_dimensions.integrity`. For example, a manifest may match the bytes of a signed invoice, while the signer and the time of signing both remain unverified.
 

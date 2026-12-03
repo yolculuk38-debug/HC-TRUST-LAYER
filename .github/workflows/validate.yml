@@ -134,6 +134,9 @@ jobs:
           tests/test_qr_public_validator.py
           tests/test_qr_public_validator_cli.py
 
+      - name: Run local evidence package verification regressions
+        run: PYTHONPATH=src python -m pytest -q tests/test_verification_package_*.py
+
       - name: Run shared Python canonicalization vectors and negative inputs
         run: >-
           PYTHONPATH=src pytest -q

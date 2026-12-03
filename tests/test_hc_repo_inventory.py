@@ -42,13 +42,17 @@ def test_inventory_classifies_source_test_docs_and_workflow(tmp_path: Path) -> N
     assert by_path[".github/CODEOWNERS"]["owner_role"] == "protected-surface-reviewer"
 
 
-def test_inventory_includes_moved_legacy_integration_test() -> None:
-    report = build_inventory(Path(__file__).resolve().parents[1])
-    by_path = {entry["path"]: entry for entry in report["files"]}
-
-    assert "legacy/test_integration.py" in by_path
-    assert by_path["legacy/test_integration.py"]["category"] == "legacy_test"
-    assert by_path["legacy/test_integration.py"]["lifecycle"] == "legacy_test_support"
+def test_moved_legacy_integration_test_stays_at_recorded_path() -> None:
+    # The fixture above already exercises classification and lifecycle. Check
+    # the real checkout path without walking and querying its entire history.
+    repo = Path(__file__).resolve().parents[1]
+    relative_path = "legacy/test_integration.py"
+    assert (repo / relative_path).is_file()
+    if (repo / ".git").exists():
+        subprocess.run(
+            ["git", "ls-files", "--error-unmatch", "--", relative_path],
+            cwd=repo, check=True, capture_output=True,
+        )
 
 
 def test_inventory_orders_entries_and_renders_markdown(tmp_path: Path) -> None:

@@ -47,31 +47,28 @@ def test_local_manifest_v1_accepts_namespaced_opaque_extensions_and_empty_direct
 
 
 @pytest.mark.parametrize(
-    "changes",
+    ("changes", "expected_error"),
     [
-        {"schema_version": None},
-        {"schema_version": "unknown-v9"},
-        {"package_id": ""},
-        {"record_id": "   "},
-        {"extra_hash": "a" * 64},
-        {"signature_proof": {"path": "payload.bin", "sha256": "a" * 64}},
-        {"files": [{"path": "payload.bin", "digest": "a" * 64}]},
-        {"files": [{"path": "payload.bin", "hash": "a" * 64}]},
-        {"files": [{"path": "payload.bin", "sha256": "a" * 64, "algorithm": "md5"}]},
-        {"files": [{"path": "payload.bin", "sha256": "a" * 64, "role": "signature"}]},
+        ({"schema_version": "unknown-v9"}, "schema_version:const"),
+        ({"package_id": ""}, "package_id:minLength"),
+        ({"record_id": "   "}, "record_id:pattern"),
+        ({"extra_hash": "a" * 64}, "root:additionalProperties"),
+        ({"signature_proof": {"path": "payload.bin", "sha256": "a" * 64}}, "root:additionalProperties"),
+        ({"files": [{"path": "payload.bin", "digest": "a" * 64}]}, "files.0:required"),
+        ({"files": [{"path": "payload.bin", "hash": "a" * 64}]}, "files.0:required"),
+        ({"files": [{"path": "payload.bin", "sha256": "a" * 64, "algorithm": "md5"}]}, "files.0.algorithm:const"),
+        ({"files": [{"path": "payload.bin", "sha256": "a" * 64, "role": "signature"}]}, "files.0.role:enum"),
     ],
 )
-def test_local_manifest_v1_rejects_missing_or_unsupported_contract_fields(tmp_path, changes):
+def test_local_manifest_v1_rejects_unsupported_contract_fields(tmp_path, changes, expected_error):
     package, manifest = _package(tmp_path)
     manifest.update(changes)
-    if changes.get("schema_version") is None:
-        manifest.pop("schema_version")
     (package / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
     result = verify_verification_package(package)
 
     assert result["status"] == "INVALID"
-    assert any(item.startswith("manifest_schema_invalid:") for item in result["conflicting_evidence"])
+    assert f"manifest_schema_invalid:{expected_error}" in result["conflicting_evidence"]
 
 
 def test_local_manifest_v1_rejects_duplicate_file_paths(tmp_path):
@@ -94,7 +91,7 @@ def test_local_manifest_v1_requires_each_identity_and_version_field(tmp_path, fi
     result = verify_verification_package(package)
 
     assert result["status"] == "INVALID"
-    assert any(item.startswith("manifest_schema_invalid:") for item in result["conflicting_evidence"])
+    assert "manifest_schema_invalid:root:required" in result["conflicting_evidence"]
 
 
 def test_local_manifest_v1_rejects_a_proof_reference_reusing_a_file_path(tmp_path):
