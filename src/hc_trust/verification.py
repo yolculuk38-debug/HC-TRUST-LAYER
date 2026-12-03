@@ -1,7 +1,7 @@
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError, ValidationError
@@ -179,22 +179,22 @@ def _validation_error_message(error: ValidationError) -> str:
     return f"{path}: {rule} constraint failed"
 
 
-def validate_record_payload(
+def check_record_payload_schema(
     record: object,
     schema_path: str | Path = DEFAULT_RECORD_SCHEMA_PATH,
-) -> tuple[bool, list[str]]:
-    """Validate one parsed record against the shared Draft 2020-12 contract."""
+) -> tuple[Literal["pass", "fail", "not_checked"], list[str]]:
+    """Check a parsed record, distinguishing invalid data from an unavailable schema."""
 
     if not isinstance(record, dict):
-        return False, ["$: type constraint failed"]
+        return "fail", ["$: type constraint failed"]
     try:
         canonicalize_json(record)
     except CanonicalizationError as exc:
-        return False, [f"$: strict_json constraint failed ({exc.reason})"]
+        return "fail", [f"$: strict_json constraint failed ({exc.reason})"]
     try:
         schema = load_schema(schema_path)
     except RecordSchemaError as exc:
-        return False, [f"$: schema unavailable ({exc.reason})"]
+        return "not_checked", [f"$: schema unavailable ({exc.reason})"]
 
     validator = Draft202012Validator(schema, format_checker=RECORD_FORMAT_CHECKER)
     errors = sorted(
@@ -205,7 +205,16 @@ def validate_record_payload(
         ),
     )
     messages = list(dict.fromkeys(_validation_error_message(error) for error in errors))
-    return not messages, messages
+    return ("fail" if messages else "pass"), messages
+
+
+def validate_record_payload(
+    record: object,
+    schema_path: str | Path = DEFAULT_RECORD_SCHEMA_PATH,
+) -> tuple[bool, list[str]]:
+    """Keep the boolean result for callers that only need a fail-closed decision."""
+    status, messages = check_record_payload_schema(record, schema_path)
+    return status == "pass", messages
 
 
 def validate_record(

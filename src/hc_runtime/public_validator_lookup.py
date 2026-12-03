@@ -134,7 +134,7 @@ def _iter_allowed_json_paths(root: Path) -> list[Path]:
 
 def _check_schema_validation(payload: dict[str, Any], root: Path) -> dict[str, Any]:
     try:
-        from hc_trust.verification import validate_record_payload
+        from hc_trust.verification import check_record_payload_schema
     except ImportError as exc:
         return _validation_result("not_checked", [f"Existing schema validator is unavailable: {exc.__class__.__name__}."])
 
@@ -143,13 +143,13 @@ def _check_schema_validation(payload: dict[str, Any], root: Path) -> dict[str, A
         return _validation_result("not_checked", ["Existing canonical record schema was not found at schema/record-v1.schema.json."])
 
     try:
-        passed, messages = validate_record_payload(payload, schema_path)
+        status, messages = check_record_payload_schema(payload, schema_path)
     except Exception as exc:  # pragma: no cover - defensive wrapper around existing helper
         return _validation_result("not_checked", [f"Existing schema validator could not be safely reused: {exc.__class__.__name__}."])
 
-    if passed:
-        return _validation_result("pass")
-    return _validation_result("fail", ["SCHEMA VALIDATION FAILED: " + "; ".join(messages)])
+    if status == "fail":
+        messages = ["SCHEMA VALIDATION FAILED: " + "; ".join(messages)]
+    return _validation_result(status, messages)
 
 
 def _check_hash_validation(payload: dict[str, Any], record_path: Path) -> dict[str, Any]:
