@@ -8,6 +8,8 @@
 ## Purpose
 
 This document describes the first combined local QR/Public Validator advisory result.
+For other record, API, and package entry points, see the
+[record verification path inventory](record-verification-paths.md).
 
 The combined flow exists to help reviewers inspect one local result that brings together:
 
@@ -65,12 +67,21 @@ Allowed combined statuses:
 ```text
 qr_record_validated
 qr_record_mismatch
+record_schema_invalid
 record_not_found
 duplicate_record_id
 invalid_payload
 malformed_payload
 validation_not_checked
 ```
+
+`qr_record_validated` requires both a QR-to-record hash match and a schema
+pass for the same local record snapshot. A matching hash can still be shown
+as `bridge_match` and `content_hash_match: true` when the record fails its
+schema (`record_schema_invalid`) or when the schema was unavailable
+(`validation_not_checked`). Neither is a successful combined verification.
+The nested `local_validator.schema_validation` preserves the check status and
+its diagnostic messages.
 
 Required safety markers:
 
@@ -104,7 +115,7 @@ The command:
 - resolves `records/` and `schema/` from the current working directory, so run it from the repository checkout root;
 - writes one deterministic, sorted JSON result to stdout with no explanatory prose;
 - returns exit code `0` only for `qr_record_validated`;
-- returns exit code `1` for mismatch, malformed, invalid, not-found, duplicate, or not-checked outcomes;
+- returns exit code `1` for mismatch, invalid record schema, malformed, invalid payload, not-found, duplicate, or not-checked outcomes;
 - preserves `advisory_only=true`, `public_safe=true`, `truth_guarantee=false`, and `human_review_required=true`;
 - does not read a payload file implicitly, fetch `canonical_url`, call a network/backend/API, or widen the allowed local record paths.
 

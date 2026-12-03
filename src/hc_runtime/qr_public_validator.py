@@ -17,6 +17,7 @@ from hc_runtime.qr_record_bridge import inspect_qr_record_bridge
 ALLOWED_COMBINED_STATUSES: tuple[str, ...] = (
     "qr_record_validated",
     "qr_record_mismatch",
+    "record_schema_invalid",
     "record_not_found",
     "duplicate_record_id",
     "invalid_payload",
@@ -67,10 +68,19 @@ def _base_result(status: str, bridge_result: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def _combined_status_from_bridge(bridge_result: dict[str, Any]) -> str:
+def _combined_status_from_bridge(
+    bridge_result: dict[str, Any], local_validator: dict[str, Any] | None
+) -> str:
     bridge_status = bridge_result.get("bridge_status")
     if bridge_status == "bridge_match":
-        return "qr_record_validated"
+        schema_status = (
+            local_validator["schema_validation"]["status"] if local_validator is not None else None
+        )
+        if schema_status == "pass":
+            return "qr_record_validated"
+        if schema_status == "fail":
+            return "record_schema_invalid"
+        return "validation_not_checked"
     if bridge_status == "bridge_mismatch":
         return "qr_record_mismatch"
     if bridge_status == "record_not_found":
@@ -98,7 +108,7 @@ def run_qr_public_validator(payload: str | dict[str, Any], *, repo_root: Path | 
 
     resolved_root = Path(repo_root or ROOT).resolve()
     bridge_result, local_validator = inspect_qr_record_bridge(payload, repo_root=resolved_root)
-    combined_status = _combined_status_from_bridge(bridge_result)
+    combined_status = _combined_status_from_bridge(bridge_result, local_validator)
     result = _base_result(combined_status, bridge_result)
 
     if local_validator is not None:
@@ -106,6 +116,10 @@ def run_qr_public_validator(payload: str | dict[str, Any], *, repo_root: Path | 
         result["warnings"].append(
             "Combined local QR/Public Validator result is advisory-only; local validation does not prove QR authenticity, issuer authority, or truth."
         )
+        if combined_status == "record_schema_invalid":
+            result["errors"].append("The matched local record did not pass schema validation.")
+        elif combined_status == "validation_not_checked" and bridge_result["bridge_status"] == "bridge_match":
+            result["warnings"].append("The matched local record's schema could not be checked.")
     else:
         result["warnings"].append(
             "Local Public Validator lookup result was not embedded because the QR record bridge did not find exactly one local canonical record."

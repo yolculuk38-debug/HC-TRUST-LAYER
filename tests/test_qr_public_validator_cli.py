@@ -4,6 +4,8 @@ import socket
 import urllib.request
 from pathlib import Path
 
+import pytest
+
 from hc_runtime import qr_public_validator
 from hc_trust.cli import main
 
@@ -85,6 +87,42 @@ def test_qr_public_validator_cli_returns_one_for_content_hash_mismatch(capsys):
     assert result["record_lookup_status"] == "found"
     assert result["content_hash_match"] is False
     assert result["local_validator"]["status"] == "found"
+
+
+@pytest.mark.parametrize(
+    ("schema_case", "combined_status", "schema_status"),
+    [
+        ("invalid_record", "record_schema_invalid", "fail"),
+        ("missing_schema", "validation_not_checked", "not_checked"),
+        ("invalid_schema", "validation_not_checked", "not_checked"),
+    ],
+)
+def test_qr_public_validator_cli_requires_schema_pass_even_when_hash_matches(
+    schema_case, combined_status, schema_status, monkeypatch, tmp_path, capsys,
+):
+    payload = _load_matching_payload()
+    record_path = Path("records/pending") / f"{payload['record_id']}.json"
+    record = json.loads((ROOT / record_path).read_text(encoding="utf-8"))
+    if schema_case == "invalid_record":
+        record["created_at"] = "invalid-date"
+    (tmp_path / record_path).parent.mkdir(parents=True)
+    (tmp_path / record_path).write_text(json.dumps(record), encoding="utf-8")
+
+    schema_path = Path("schema/record-v1.schema.json")
+    if schema_case != "missing_schema":
+        (tmp_path / schema_path).parent.mkdir()
+        schema_bytes = (ROOT / schema_path).read_bytes() if schema_case == "invalid_record" else b"{}"
+        (tmp_path / schema_path).write_bytes(schema_bytes)
+    monkeypatch.chdir(tmp_path)
+
+    exit_code, result = _run_cli(payload, capsys)
+
+    assert exit_code == 1
+    assert result["status"] == combined_status
+    assert result["content_hash_match"] is True
+    assert result["bridge_status"] == "bridge_match"
+    assert result["local_validator"]["hash_validation"]["status"] == "pass"
+    assert result["local_validator"]["schema_validation"]["status"] == schema_status
 
 
 def test_qr_public_validator_cli_returns_one_for_malformed_json(capsys):
