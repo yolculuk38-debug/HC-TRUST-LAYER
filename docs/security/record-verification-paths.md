@@ -16,7 +16,7 @@ not certify deployments or enumerate third-party consumers.
 | [Legacy single-file validator](../../src/validator.py) | Canonical classification where repository context exists; standalone JSON is allowed without that context. The schema check reuses the shared implementation. | An explicit artifact skip may exit 0 without validating a record. |
 | [Local Public Validator](../../src/hc_runtime/public_validator_lookup.py) | `inspect_public_validator_record` requires one allowed match, then runs `check_record_payload_schema` and `verify_record_payload_hash` on the loaded snapshot. | `found` is a lookup result. Consumers must read the separate schema and hash results. An unavailable schema is `not_checked`. |
 | [Local QR bridge and combined CLI](qr-combined-local-public-validator.md) | [Parser](../../src/hc_runtime/qr_payload_parser.py) checks the QR payload; [bridge](../../src/hc_runtime/qr_record_bridge.py) compares its digest claim against the same locally checked record snapshot. | The bridge reports hash equality. The combined result and CLI success additionally require schema conformance on that snapshot. |
-| [Runtime POST `/verify/{record_id}` and GET `/qr/{record_id}`](../../src/hc_runtime/routes/verify.py) | `_run_qr_flow` uses [`CanonicalRecordLoader`](../../src/hc_runtime/canonical_record_loader.py) and [`ValidatorPipeline`](../../src/hc_runtime/runtime.py) with the shared schema validator and content hash algorithm. The loader caches records; the request binds its QR input to the record. | The public booleans indicate successful checks admitted by the advisory risk policy. A false value does not distinguish failure, absence of a check, or a withheld result. |
+| [Runtime POST `/verify/{record_id}` and GET `/qr/{record_id}`](../../src/hc_runtime/routes/verify.py) | `_run_qr_flow` uses [`CanonicalRecordLoader`](../../src/hc_runtime/canonical_record_loader.py) and [`ValidatorPipeline`](../../src/hc_runtime/runtime.py) with the shared schema validator and content hash algorithm. The loader caches records; the request binds its QR input to the record. | The public booleans still indicate published passes. `canonical_checks` separates failures, unavailable checks, and results withheld by input binding or risk policy. |
 | [Runtime GET `/verify/{record_id}`](../../src/hc_runtime/routes/verify.py) | The `verify` placeholder does not call the verification pipeline. The history endpoint reads prior diagnostic events. | Neither response is new evidence of verification. |
 
 The CLI, local lookup, and cached runtime share canonicalization and digest
@@ -35,9 +35,6 @@ record or use the same schema path.
 
 ## Remaining verification work
 
-- Compare runtime API diagnostics against the internal check outcomes while
-  retaining the existing booleans for compatibility. Distinguish a failed
-  check, an unperformed check, and an outcome withheld by QR risk policy.
 - Review other legacy presentation surfaces before exposing them. A formatter
   must not treat an input claim as an independently verified result.
 - The [audit acceptance ledger](../project-control/audit-execution-queue.md)

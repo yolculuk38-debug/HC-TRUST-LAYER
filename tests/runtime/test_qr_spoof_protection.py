@@ -40,6 +40,7 @@ EXPECTED_QR_RESPONSE_KEYS = [
     "canonical_lookup_status",
     "schema_valid",
     "hash_verified",
+    "canonical_checks",
     "qr_scan_summary",
 ]
 
