@@ -28,6 +28,7 @@ EXPECTED_QR_RESPONSE_KEYS = [
     "record_id",
     "trust_state",
     "replay_warning",
+    "continuity_status",
     "continuity_warning",
     "degraded_runtime",
     "recovery_mode",

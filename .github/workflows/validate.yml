@@ -5,31 +5,7 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'records/**'
-      - 'schema/**'
-      - 'src/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'requirements.txt'
-      - 'scripts/check_canonicalization_vectors.mjs'
-      - 'scripts/merge_dependabot_patch.py'
-      - 'docs/verification-viewer.html'
-      - '.github/workflows/validate.yml'
-      - '.github/workflows/dependabot-patch-merge.yml'
   pull_request:
-    paths:
-      - 'records/**'
-      - 'schema/**'
-      - 'src/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'requirements.txt'
-      - 'scripts/check_canonicalization_vectors.mjs'
-      - 'scripts/merge_dependabot_patch.py'
-      - 'docs/verification-viewer.html'
-      - '.github/workflows/validate.yml'
-      - '.github/workflows/dependabot-patch-merge.yml'
 
 permissions:
   contents: read
@@ -61,9 +37,6 @@ jobs:
 
       - name: Validate records against shared schema contract
         run: PYTHONPATH=src python -m hc_trust.cli validate-records records
-
-      - name: Test shared CI validation negative paths
-        run: PYTHONPATH=src python -m pytest -q tests/test_validate_records_cli.py
 
       - name: Verify content hashes
         run: python src/verify_hashes.py records
@@ -108,66 +81,8 @@ jobs:
       - name: Install local package using locked dependencies
         run: python -m pip install --no-index --no-build-isolation --check-build-dependencies -e ".[test]"
 
-      - name: Run runtime/API pytest suite
-        run: >-
-          PYTHONPATH=src pytest -q
-          tests/test_hc_runtime_app.py
-          tests/test_hc_runtime_pipeline.py
-          tests/test_hc_runtime_response_contracts.py
-          tests/test_refactor_contracts.py
-          tests/runtime
-
-      - name: Run legacy proof declaration regressions
-        run: >-
-          PYTHONPATH=src pytest -q
-          tests/test_exported_proof.py
-          tests/test_public_validator.py
-          tests/test_offline_verifier.py
-          tests/test_verifier_entry.py
-          tests/test_sdk_response.py
-
-      - name: Run public lookup and QR bridge regressions
-        run: >-
-          PYTHONPATH=src pytest -q
-          tests/test_public_validator_lookup.py
-          tests/test_qr_record_bridge.py
-          tests/test_qr_public_validator.py
-          tests/test_qr_public_validator_cli.py
-
-      - name: Run local evidence package verification regressions
-        run: PYTHONPATH=src python -m pytest -q tests/test_verification_package_*.py
-
-      - name: Run shared Python canonicalization vectors and negative inputs
-        run: >-
-          PYTHONPATH=src pytest -q
-          tests/test_json_canonicalization.py
-          tests/test_cross_language_canonicalization_vectors.py
-
-      - name: Test Dependabot patch merge policy without repository writes
-        run: PYTHONPATH=src python -m pytest -q tests/test_merge_dependabot_patch.py
+      - name: Run complete pytest suite
+        run: PYTHONPATH=src python -m pytest -q
 
       - name: Run independent ECMAScript and Web Crypto canonicalization vectors
         run: node scripts/check_canonicalization_vectors.mjs
-
-      - name: Run verification viewer text boundary regressions
-        run: PYTHONPATH=src pytest -q tests/test_verification_viewer_text_boundary.py
-
-      - name: Run legacy declaration and status containment regressions
-        run: >-
-          PYTHONPATH=src pytest -q
-          tests/test_declaration_claim_boundaries.py
-          tests/test_evidence_engine.py
-          tests/test_trust_orchestrator.py
-          tests/test_end_to_end_pipeline.py
-          tests/test_consensus_rules.py
-          tests/test_consensus_status_integration.py
-          tests/test_witness_consensus_integration.py
-          tests/test_verification_status_engine.py
-          tests/test_revision_status_integration.py
-          tests/test_status_passport_integration.py
-          tests/test_trust_passport.py
-          tests/test_trust_graph_passport_integration.py
-          tests/test_qr_passport_integration.py
-          tests/test_verification_api.py
-          tests/test_verification_orchestrator.py
-          tests/test_federation_sync.py

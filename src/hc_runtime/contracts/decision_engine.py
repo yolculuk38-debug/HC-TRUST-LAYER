@@ -23,7 +23,7 @@ class TrustStateDecisionEngine:
         qr_input: str,
         schema_valid: bool,
         hash_verified: bool,
-        continuity_ok: bool,
+        continuity_ok: bool | None,
         replay_warning: bool,
     ) -> tuple[TrustState, list[str]]:
         warnings: list[str] = []
@@ -31,7 +31,7 @@ class TrustStateDecisionEngine:
         if replay_warning:
             warnings.append("Replay warning detected in QR verification input.")
             state = TrustState.REPLAY_WARNING
-        elif not continuity_ok:
+        elif continuity_ok is False:
             warnings.append("Continuity warning detected in advisory runtime flow.")
             state = TrustState.DEGRADED
         elif "degraded" in record_id.lower() or "degraded" in qr_input.lower():

@@ -65,6 +65,7 @@ def _run_isolated_qr_flow(
     *,
     record_id: str,
     qr_input: str,
+    continuity_ok: bool = True,
     event_store: RuntimeEventStore | None = None,
 ) -> tuple[dict[str, object], RuntimeEventStore]:
     """Exercise the runtime components without mutating shared app state."""
@@ -77,7 +78,6 @@ def _run_isolated_qr_flow(
     queue_store.enqueue_verification({"record_id": record_id, "qr_input": qr_input})
     pipeline_result = pipeline.run(record_id=record_id, qr_input=qr_input)
     replay_warning = "replay" in qr_input.lower()
-    continuity_ok = "continuity-warning" not in qr_input.lower() and "continuity-warning" not in record_id.lower()
     degraded_mode = "degraded" in qr_input.lower() or "degraded" in record_id.lower() or not continuity_ok
 
     trust_state, warnings = decision_engine.classify(
@@ -278,7 +278,8 @@ def test_event_history_consistency_for_replay_and_continuity_markers() -> None:
 
     _, event_store = _run_isolated_qr_flow(
         record_id=record_id,
-        qr_input="hc://event-history-consistency-edge-record hash:ok replay continuity-warning",
+        qr_input="hc://event-history-consistency-edge-record hash:ok replay",
+        continuity_ok=False,
     )
     history = _history_response(record_id=record_id, event_store=event_store)
     events = history["events"]
@@ -304,7 +305,8 @@ def test_event_history_is_isolated_by_record_id_for_replay_and_continuity() -> N
 
     _run_isolated_qr_flow(
         record_id=replay_record_id,
-        qr_input="hc://isolated-replay-history-record hash:ok replay continuity-warning",
+        qr_input="hc://isolated-replay-history-record hash:ok replay",
+        continuity_ok=False,
         event_store=event_store,
     )
     _run_isolated_qr_flow(

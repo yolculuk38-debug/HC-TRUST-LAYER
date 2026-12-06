@@ -101,15 +101,44 @@ def validator():
         raise Unavailable("v2_schema_unavailable") from exc
 
 
-def validate_manifest(manifest):
-    if not validator().is_valid(manifest):
-        raise InvalidPackage("manifest_schema_invalid")
-    when = manifest["metadata"].get("created_at")
+def validate_claim_date(claims):
+    when = claims.get("created_at")
     if when is not None:
         try:
             datetime.strptime(when, "%Y-%m-%dT%H:%M:%SZ")
         except ValueError as exc:
             raise InvalidPackage("invalid_created_at") from exc
+
+
+def validate_input_metadata(claims):
+    root = validator()
+    schema = root.schema["properties"]["metadata"]
+    allowed = schema["properties"]
+    unknown = min((name for name in claims if name not in allowed), default=None)
+    if unknown is not None:
+        # Bound and escape user-controlled field names before sending them to a terminal.
+        label = unknown[:64] + ("..." if len(unknown) > 64 else "")
+        field = "." + label if label.isascii() and label.isidentifier() else "[" + json.dumps(label) + "]"
+        raise InvalidPackage(f"metadata{field}: unknown field (allowed: {', '.join(sorted(allowed))})")
+    for error in root.evolve(schema=schema).iter_errors(claims):
+        path = "metadata"
+        for part in error.path:
+            path += f"[{part}]" if isinstance(part, int) else f".{part}"
+        if error.validator == "type":
+            reason = f"expected {error.validator_value}"
+        else:
+            reason = f"{error.validator} constraint failed"
+        raise InvalidPackage(f"{path}: {reason}")
+    try:
+        validate_claim_date(claims)
+    except InvalidPackage as exc:
+        raise InvalidPackage("metadata.created_at: expected a valid UTC calendar date") from exc
+
+
+def validate_manifest(manifest):
+    if not validator().is_valid(manifest):
+        raise InvalidPackage("manifest_schema_invalid")
+    validate_claim_date(manifest["metadata"])
     paths = [f["path"] for f in manifest["files"]]
     validate_paths(paths)
     if paths != sorted(paths, key=str.encode):
@@ -221,6 +250,7 @@ def create_package(
     if metadata is not None:
         with regular(metadata) as handle:
             claims = parse_document(bounded(handle))
+        validate_input_metadata(claims)
     key = None
     if signing_key is not None:
         with regular(signing_key) as handle:

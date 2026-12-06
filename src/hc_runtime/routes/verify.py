@@ -71,8 +71,7 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
     pipeline_result = PIPELINE.run(record_id=record_id, qr_input=qr_input)
     spoof_protection = inspect_qr_spoof_protection(record_id=record_id, qr_input=qr_input)
     replay_warning = spoof_protection.replay_warning
-    continuity_ok = "continuity-warning" not in qr_input.lower() and "continuity-warning" not in record_id.lower()
-    degraded_mode = "degraded" in qr_input.lower() or "degraded" in record_id.lower() or not continuity_ok
+    degraded_mode = "degraded" in qr_input.lower() or "degraded" in record_id.lower()
 
     risk_level = spoof_protection.risk_level
     repeated_high_matches = _incident_matches(spoof_protection.risk_group_keys)
@@ -112,7 +111,7 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
         qr_input=qr_input,
         schema_valid=schema_valid,
         hash_verified=hash_verified,
-        continuity_ok=continuity_ok,
+        continuity_ok=None,
         replay_warning=replay_for_decision,
     )
     if high_or_incident:
@@ -162,7 +161,6 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
         warnings.append("Human-supervised validation is recommended for high-risk or incident-level QR spoof indicators.")
 
     EVENT_STORE.append_trust_transition(record_id=record_id, trust_state=trust_state.value, warnings=warnings)
-    EVENT_STORE.append_continuity_checkpoint(record_id=record_id, continuity_ok=continuity_ok, warnings=warnings)
 
     if replay_warning:
         escalation_queued = True
@@ -201,14 +199,16 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
         record_id=record_id,
         message=(
             "Advisory HC:// runtime flow executed: request → validator pipeline → trust-state engine "
-            "→ event append → response contract → continuity history."
+            "→ event append → response contract."
         ),
         warnings=warnings,
         escalation_required=escalation_queued,
     )
     payload["trust_state"] = trust_state.value
     payload["replay_warning"] = replay_warning
-    payload["continuity_warning"] = not continuity_ok
+    # This route checks one snapshot and has no authenticated predecessor to compare.
+    payload["continuity_status"] = "not_checked"
+    payload["continuity_warning"] = False
     payload["degraded_runtime"] = degraded_mode
     payload["recovery_mode"] = degraded_mode
     payload["public_exposure"] = policy["public_exposure"]

@@ -422,3 +422,34 @@ def test_member_only_does_not_match_package_record_mode(signed):
 def test_v1_unknown_profile_never_downgrades(tmp_path):
     (tmp_path / "manifest.json").write_text('{"schema_version":"future","files":[]}')
     assert offline.verify(tmp_path)["status"] == "UNVERIFIED"
+
+
+@pytest.mark.parametrize(
+    ("claims", "diagnostic"),
+    [
+        ({"issuer": "private example"}, "metadata.issuer: unknown field"),
+        ({"witnesses": [False]}, "metadata.witnesses[0]: expected string"),
+        ({"created_at": "2026-02-30T12:00:00Z"}, "metadata.created_at: expected a valid UTC calendar date"),
+        ({"title": ""}, "metadata.title: minLength constraint failed"),
+        ({"issuer\nprivate": "private example"}, "unknown field"),
+    ],
+)
+def test_create_reports_metadata_field_before_copy(tmp_path, capsys, monkeypatch, claims, diagnostic):
+    evidence = tmp_path / "report.txt"
+    evidence.write_text("ordinary report")
+    metadata = tmp_path / "claims.json"
+    metadata.write_text(json.dumps(claims))
+    output = tmp_path / "delivery.hcpkg"
+
+    def unexpected_copy(*args):
+        pytest.fail("invalid metadata must be rejected before reading evidence")
+
+    monkeypatch.setattr(offline, "copy_payload", unexpected_copy)
+    assert main(["create-package", str(evidence), "--out", str(output),
+                 "--unsigned", "--metadata", str(metadata)]) == 1
+    result = capsys.readouterr()
+    assert diagnostic in result.err
+    assert len(result.err.splitlines()) == 1
+    assert "private example" not in result.err
+    assert result.out == ""
+    assert not output.exists()

@@ -316,7 +316,8 @@ async def test_replay_degraded_and_escalation_visibility_remain_explicit() -> No
 
     _assert_validator_runtime_contract(payload, record_id)
     assert payload["replay_warning"] is True
-    assert payload["continuity_warning"] is True
+    assert payload["continuity_status"] == "not_checked"
+    assert payload["continuity_warning"] is False
     assert payload["degraded_runtime"] is True
     assert payload["recovery_mode"] is True
     assert payload["public_exposure"] == "restricted"
