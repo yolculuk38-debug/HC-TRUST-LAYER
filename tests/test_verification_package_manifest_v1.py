@@ -41,7 +41,7 @@ def test_local_manifest_v1_accepts_namespaced_opaque_extensions_and_empty_direct
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["schema_version"] == manifest["schema_version"]
     assert result["package_id"] == "HC-PKG-TEST"
 
@@ -49,7 +49,6 @@ def test_local_manifest_v1_accepts_namespaced_opaque_extensions_and_empty_direct
 @pytest.mark.parametrize(
     ("changes", "expected_error"),
     [
-        ({"schema_version": "unknown-v9"}, "schema_version:const"),
         ({"package_id": ""}, "package_id:minLength"),
         ({"record_id": "   "}, "record_id:pattern"),
         ({"extra_hash": "a" * 64}, "root:additionalProperties"),

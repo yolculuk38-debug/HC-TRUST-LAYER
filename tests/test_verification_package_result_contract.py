@@ -16,12 +16,12 @@ from hc_trust.verification_package import (
 @pytest.mark.parametrize(
     "scenario,integrity",
     [
-        ("issuer-and-time", "VERIFIED"),
-        ("witness-and-opaque-signature", "VERIFIED"),
-        ("no-proofs", "VERIFIED"),
+        ("issuer-and-time", "INTEGRITY_ONLY"),
+        ("witness-and-opaque-signature", "INTEGRITY_ONLY"),
+        ("no-proofs", "INTEGRITY_ONLY"),
         ("changed-payload", "INVALID"),
         ("malformed-proof-with-matching-hash", "INVALID"),
-        ("missing-package", "INVALID"),
+        ("missing-package", "UNVERIFIED"),
     ],
 )
 def test_local_result_agrees_across_sdk_json_and_summary(tmp_path, capsys, scenario, integrity):
@@ -43,7 +43,15 @@ def test_local_result_agrees_across_sdk_json_and_summary(tmp_path, capsys, scena
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     sdk = verify_verification_package(package)
-    assert sdk["result_contract_version"] == "HC-LOCAL-VERIFICATION-RESULT-V1"
+    if scenario == "missing-package":
+        assert sdk["status"] == integrity
+        assert sdk["verified"] is False
+        assert main(["verify-package", str(package)]) == 4
+        assert json.loads(capsys.readouterr().out) == sdk
+        assert main(["verify-package", str(package), "--summary"]) == 4
+        assert "status: UNVERIFIED" in capsys.readouterr().out.splitlines()
+        return
+    assert sdk["result_contract_version"] == "HC-LOCAL-VERIFICATION-RESULT-V2"
     assert sdk["result_dimensions"] == {
         "integrity": integrity,
         "authentication": "NOT_PERFORMED",
@@ -60,7 +68,7 @@ def test_local_result_agrees_across_sdk_json_and_summary(tmp_path, capsys, scena
     if scenario == "witness-and-opaque-signature":
         assert sdk["witness_proof"]["status"] == "PRESENT"
         assert sdk["checks"]["signatures_verified"] is False
-    expected_exit = 0 if sdk["verified"] else 1
+    expected_exit = 3 if integrity == "INTEGRITY_ONLY" else 1
     assert main(["verify-package", str(package)]) == expected_exit
     assert json.loads(capsys.readouterr().out) == sdk
     assert main(["verify-package", str(package), "--summary"]) == expected_exit

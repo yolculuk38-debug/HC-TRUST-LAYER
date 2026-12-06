@@ -1,4 +1,6 @@
 import argparse
+import getpass
+import warnings
 import json
 import sys
 from pathlib import Path
@@ -14,13 +16,23 @@ from .egress_guard import (
     load_egress_json,
 )
 from .hashing import calculate_sha256
-from .qr_tools import find_verified_records, generate_qr
+from .qr_tools import DEMO_RECORD_ID, find_verified_records, generate_qr
 from .verification import find_record_files, validate_record, verify_record_hash
-from .verification_package import VerificationPackageStatus, verify_verification_package
+from .verification_package import verify_verification_package
+from .offline_package import EXIT, create_package, keygen
+from .package_io import Unavailable
+from cryptography.exceptions import UnsupportedAlgorithm
 from .record_selection import RecordSelectionError
 
 
 def cmd_verify(args):
+    if args.package_path is not None:
+        return cmd_verify_package(args)
+    args.path = args.path or "records"
+    candidate = Path(args.repo_root or ".") / args.path
+    if candidate.suffix == ".hcpkg" or (candidate.is_dir() and (candidate / "manifest.json").exists()):
+        print("Use verify --package for evidence packages.", file=sys.stderr)
+        return 2
     try:
         record_files, skipped_files = find_record_files(args.path, repo_root=args.repo_root)
     except RecordSelectionError as exc:
@@ -84,9 +96,9 @@ def cmd_qr(args):
         if not verified_records:
             print("ℹ️ No verified records found, skipping QR generation.")
             return 0
-        print(
-            f"{len(verified_records)} verified records found; generating QR payloads..."
-        )
+        if any(record_id != DEMO_RECORD_ID for record_id, *_ in verified_records):
+            raise ValueError("Batch contains a record without a published QR target.")
+        print(f"{len(verified_records)} published demo navigation target(s).")
         for record_id, content_hash, archive_ref, source_path in verified_records:
             print(f"- Source: {source_path}")
             out, url = generate_qr(record_id, content_hash, archive_ref)
@@ -102,12 +114,13 @@ def cmd_qr(args):
 
 
 def cmd_verify_package(args):
-    result = verify_verification_package(args.package_path)
+    result = (verify_verification_package(args.package_path, args.trusted_key) if args.trusted_key
+              else verify_verification_package(args.package_path))
     if args.summary:
         print(_format_verify_package_summary(result))
     else:
         print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
-    return 0 if result["status"] == VerificationPackageStatus.VERIFIED else 1
+    return EXIT[result["status"]]
 
 
 def cmd_qr_public_validator(args):
@@ -151,6 +164,13 @@ def _summary_list(values):
 
 
 def _format_verify_package_summary(result):
+    if "result_dimensions" not in result:
+        lines = ["HC verification package summary", f"status: {result['status']}",
+                 f"verified: {str(result['verified']).lower()}", "human_review_required: true",
+                 "truth_guarantee: false", "identity, capture time and factual accuracy: not established"]
+        lines.extend(f"{key}: {value}" for key, value in result["checks"].items())
+        lines.extend(_summary_value(reason) for reason in result["reasons"])
+        return "\n".join(lines)
     lines = [
         "HC verification package summary",
         f"result_contract_version: {result['result_contract_version']}",
@@ -180,6 +200,28 @@ def _format_verify_package_summary(result):
     return "\n".join(lines)
 
 
+def _password(prompt):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        return getpass.getpass(prompt).encode("utf-8")
+
+
+def cmd_keygen(args):
+    password = _password("New private key passphrase: ")
+    if password != _password("Repeat passphrase: "):
+        raise ValueError("passphrase_mismatch")
+    print(json.dumps({"kid": keygen(args.private_key, args.public_key, password)}))
+    return 0
+
+
+def cmd_create(args):
+    password = _password("Private key passphrase: ") if args.signing_key else None
+    package_id = create_package(args.input, args.out, signing_key=args.signing_key,
+                                unsigned=args.unsigned, metadata=args.metadata, password=password)
+    print(json.dumps({"package_id": package_id}))
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="hc-trust",
@@ -194,9 +236,26 @@ def build_parser():
         "verify",
         help="Run a local record content-hash check for reviewer handoff",
     )
-    p_verify.add_argument("path", nargs="?", default="records")
+    p_verify.add_argument("path", nargs="?")
+    p_verify.add_argument("--package", dest="package_path", metavar="PATH")
+    p_verify.add_argument("--trusted-key", metavar="PUBLIC_PEM")
+    p_verify.add_argument("--summary", action="store_true")
     p_verify.add_argument("--repo-root", help="Canonical repository root; relative paths use this root")
     p_verify.set_defaults(func=cmd_verify)
+
+    keys = sub.add_parser("keygen", help="Generate an encrypted Ed25519 key pair")
+    keys.add_argument("--private-key", required=True)
+    keys.add_argument("--public-key", required=True)
+    keys.set_defaults(func=cmd_keygen)
+
+    create = sub.add_parser("create-package", help="Create an offline evidence package")
+    create.add_argument("input")
+    create.add_argument("--out", required=True)
+    mode = create.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--signing-key")
+    mode.add_argument("--unsigned", action="store_true")
+    create.add_argument("--metadata")
+    create.set_defaults(func=cmd_create)
 
     p_hash = sub.add_parser("hash", help="Calculate file SHA256")
     p_hash.add_argument("file_path")
@@ -225,6 +284,7 @@ def build_parser():
         help="Run a local HC verification package manifest and file integrity check",
     )
     p_verify_package.add_argument("package_path")
+    p_verify_package.add_argument("--trusted-key", metavar="PUBLIC_PEM")
     p_verify_package.add_argument(
         "--summary",
         action="store_true",
@@ -286,7 +346,18 @@ def main(argv=None):
         and (args.record_id or args.content_hash or args.archive_ref)
     ):
         parser.error("--batch cannot be used with positional arguments")
-    return args.func(args)
+    if args.command == "verify":
+        if args.package_path is not None and (args.path is not None or args.repo_root is not None):
+            parser.error("--package cannot be combined with a record path or --repo-root")
+        if args.package_path is None and (args.trusted_key or args.summary):
+            parser.error("--trusted-key and --summary require --package")
+    try:
+        return args.func(args)
+    except (EOFError, getpass.GetPassWarning):
+        print("A terminal with hidden passphrase entry is required.", file=sys.stderr)
+    except (ValueError, OSError, Unavailable, UnsupportedAlgorithm) as exc:
+        print(f"Error: {_summary_value(exc)}", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

@@ -54,7 +54,7 @@ def test_witness_proof_not_provided(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["witness_proof"]["status"] == "NOT_PROVIDED"
     assert result["checks"]["witness_proof_checked"] is False
     assert result["checks"]["witness_proof_present"] is False
@@ -74,7 +74,7 @@ def test_witness_proof_present_with_subject_binding(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["witness_proof"]["status"] == "PRESENT"
     assert result["witness_proof"]["witness_id"] == "HC-WITNESS-SAMPLE"
     assert result["witness_proof"]["subject_sha256"] == _sha256_text("source-ok")
@@ -245,7 +245,7 @@ def test_verify_package_summary_prints_witness_status(tmp_path, capsys):
     exit_code = main(["verify-package", str(package), "--summary"])
     output = capsys.readouterr().out
 
-    assert exit_code == 0
-    assert "status: VERIFIED" in output
+    assert exit_code == 3
+    assert "status: INTEGRITY_ONLY" in output
     assert "witness_proof: PRESENT" in output
     assert "truth_guarantee: false" in output

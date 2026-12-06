@@ -9,12 +9,12 @@ def test_sample_verification_package_is_verified():
 
     result = verify_verification_package(package_path)
 
-    assert result["status"] == "VERIFIED"
-    assert result["verified"] is True
+    assert result["status"] == "INTEGRITY_ONLY"
+    assert result["verified"] is False
     assert result["advisory_only"] is True
     assert result["public_safe"] is True
     assert result["truth_guarantee"] is False
-    assert result["human_review_required"] is False
+    assert result["human_review_required"] is True
     assert result["checks"]["issuer_proof_checked"] is True
     assert result["checks"]["issuer_proof_present"] is True
     assert result["checks"]["issuer_identity_verified"] is False
@@ -46,12 +46,12 @@ def test_signature_witness_fixture_package_is_local_only_and_advisory():
 
     assert "signature_proof" not in manifest
     assert next(item for item in manifest["files"] if item["path"] == "signature-proof.json")["role"] == "opaque"
-    assert result["status"] == "VERIFIED"
-    assert result["verified"] is True
+    assert result["status"] == "INTEGRITY_ONLY"
+    assert result["verified"] is False
     assert result["advisory_only"] is True
     assert result["public_safe"] is True
     assert result["truth_guarantee"] is False
-    assert result["human_review_required"] is False
+    assert result["human_review_required"] is True
     assert result["checks"]["signatures_verified"] is False
     assert result["checks"]["witnesses_verified"] is False
     assert result["checks"]["witness_proof_checked"] is True

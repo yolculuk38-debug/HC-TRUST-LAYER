@@ -40,8 +40,8 @@ def test_verify_package_cli_summary_reports_present_timestamp_proof(tmp_path, ca
     exit_code = main(["verify-package", str(package), "--summary"])
     output = capsys.readouterr().out
 
-    assert exit_code == 0
-    assert "status: VERIFIED" in output
-    assert "verified: true" in output
+    assert exit_code == 3
+    assert "status: INTEGRITY_ONLY" in output
+    assert "verified: false" in output
     assert "timestamp_proof: PRESENT" in output
     assert "truth_guarantee: false" in output

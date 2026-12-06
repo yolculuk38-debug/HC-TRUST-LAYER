@@ -13,11 +13,12 @@ The format follows Keep a Changelog style, and this project uses reviewable rele
 
 ### Changed
 
-- Pending.
+- Added offline Ed25519 key generation, SHA-256/BLAKE3 package creation and external-key verification for directory and STORE-only portable packages.
+- Unsigned V1 and V2 integrity now returns `INTEGRITY_ONLY` (exit 3). Automated consumers must require `VERIFIED` (exit 0) for authenticated V2 delivery. Incomplete verification returns exit 4.
 
 ### Fixed
 
-- Pending.
+- Removed the synthetic verification GET and disabled QR link generation for records without a published target.
 
 ### Security
 

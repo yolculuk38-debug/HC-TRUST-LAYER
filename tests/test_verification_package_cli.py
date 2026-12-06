@@ -24,7 +24,7 @@ def _write_manifest(package, files, package_id="HC-PKG-CLI", record_id="HC-RECOR
     )
 
 
-def test_verify_package_cli_returns_zero_for_verified_package(tmp_path, capsys):
+def test_verify_package_cli_returns_three_for_unsigned_package(tmp_path, capsys):
     package = tmp_path / "package"
     artifact = package / "metadata" / "source-info.json"
     artifact.parent.mkdir(parents=True)
@@ -42,15 +42,15 @@ def test_verify_package_cli_returns_zero_for_verified_package(tmp_path, capsys):
     exit_code = main(["verify-package", str(package)])
     output = json.loads(capsys.readouterr().out)
 
-    assert exit_code == 0
-    assert output["status"] == "VERIFIED"
-    assert output["verified"] is True
+    assert exit_code == 3
+    assert output["status"] == "INTEGRITY_ONLY"
+    assert output["verified"] is False
     assert output["advisory_only"] is True
     assert output["public_safe"] is True
     assert output["truth_guarantee"] is False
 
 
-def test_verify_package_cli_summary_returns_zero_for_verified_package(tmp_path, capsys):
+def test_verify_package_cli_summary_returns_three_for_unsigned_package(tmp_path, capsys):
     package = tmp_path / "package"
     artifact = package / "metadata" / "source-info.json"
     artifact.parent.mkdir(parents=True)
@@ -68,10 +68,10 @@ def test_verify_package_cli_summary_returns_zero_for_verified_package(tmp_path, 
     exit_code = main(["verify-package", str(package), "--summary"])
     output = capsys.readouterr().out
 
-    assert exit_code == 0
+    assert exit_code == 3
     assert "HC verification package summary" in output
-    assert "status: VERIFIED" in output
-    assert "verified: true" in output
+    assert "status: INTEGRITY_ONLY" in output
+    assert "verified: false" in output
     assert "package_id: HC-PKG-CLI" in output
     assert "record_id: HC-RECORD-CLI" in output
     assert "files_checked: 1" in output

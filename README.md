@@ -14,13 +14,13 @@
 
 > HC:// trust infrastructure for verification workflow transparency, provenance visibility, and human-supervised validation.
 
-The concrete local workflow today checks whether files listed in an HC verification package still match the SHA-256 digests in its manifest. From a Python 3.14+ checkout, install and run `hc-trust verify-package examples/verification-package/valid --summary`. A `VERIFIED` result describes those local package-integrity checks in that run; it does not authenticate who created the manifest or establish signer identity, witness authority, external time, legal truth, or production readiness. Human review remains responsible for any consequential use.
+Sign a file or directory offline and verify it with an independently trusted Ed25519 public key. The package binds the evidence bytes, file names and descriptive metadata through SHA-256, BLAKE3 and a canonical signed manifest. Start with the [offline CLI quickstart](docs/verification-package-cli-quickstart.md). Publisher identity, capture time and factual accuracy require separate evidence.
 
 HC-TRUST-LAYER is early-stage, advisory, human-supervised verification infrastructure. It also contains separate record, QR, witness, audit, runtime, and public-demo surfaces at different implementation stages. CI checks and bot reports are evidence or advisory support, not trust authority; human maintainers/reviewers make the final decision.
 
 ## What Works Today
 
-The package-integrity command above is the current local verification workflow. The Public Validator demo is a separate static, bundled-fixture experience; it does not call that verifier. For repository orientation, use [START_HERE onboarding](docs/START_HERE.md). Current working surfaces include:
+The offline package CLI is the current local verification workflow. The Public Validator demo is a separate static, bundled-fixture experience; it does not call that verifier. For repository orientation, use [START_HERE onboarding](docs/START_HERE.md). Current working surfaces include:
 
 - Mini Public Validator Demo: `advisory_only: true`, `public_safe: true`, `truth_guarantee: false`, and human final authority preserved.
 - START_HERE onboarding for first-click orientation.
@@ -62,7 +62,7 @@ The package-integrity command above is the current local verification workflow. 
 - [Try local verification preview](#try-local-verification-preview-entry-point)
 - [Public trial quickstart](docs/public_trial_quickstart.md)
 - [Local advisory runtime runbook](docs/local_runtime_runbook.md)
-- [Current Local Package Check](#current-local-package-check)
+- [Local package results](#local-package-results)
 - [Architecture Overview](#architecture-overview)
 - [Repository Structure](#repository-structure)
 - [Contributing](#contributing)
@@ -149,10 +149,7 @@ python -m pip install .
 hc-trust verify-package examples/verification-package/valid --summary
 ```
 
-Exit code `0` means the package's implemented checks returned `VERIFIED`; a
-nonzero result means it is invalid or needs review. The status only describes
-this local manifest/file-integrity run. Use the static viewer separately for
-advisory display examples; it does not run or strengthen the verifier.
+The included V1 sample is unsigned and returns `INTEGRITY_ONLY` (exit 3). Use the [quickstart](docs/verification-package-cli-quickstart.md) to make a signed V2 delivery.
 
 Then continue with:
 
@@ -175,25 +172,14 @@ Local uploaded package content is not stored in URL state.
 For reviewer handoff, prefer mobile-first checks so trust labels and warnings remain readable on phone-sized viewports.
 As with all HC:// trust outcomes, consequential interpretation requires human-supervised validation.
 
-## Current Local Package Check
+## Local package results
 
-```text
-local package directory + manifest
-  -> read manifest-listed files within the package boundary
-  -> compare each listed file with its declared SHA-256 digest
-  -> VERIFIED / INVALID / REVIEW_REQUIRED for these local checks
-  -> human review for interpretation or consequential use
-```
-
-The local CLI checks package-to-manifest integrity. Other record, QR, runtime, viewer, provenance, witness, and audit surfaces in this repository are separate capabilities and demos. They do not combine into one end-to-end service that authenticates an issuer or establishes a real-world trust result.
-
-## Local Package Result Types
-
-| Result | Meaning for this command | Exit code |
+| Result | Evidence | Exit |
 |---|---|---:|
-| `VERIFIED` | All required local package checks passed for this invocation. This does not authenticate the manifest author or the package claim. | `0` |
-| `INVALID` | Required input is missing or conflicting, a path is outside the package boundary, or the manifest/parsed proof JSON is malformed. | `1` |
-| `REVIEW_REQUIRED` | The local package has warnings or no usable file checks for a stronger scoped result. | `1` |
+| `VERIFIED` | Complete V2 inventory, file sizes, both digests and an Ed25519 signature verified with a separately trusted key. | 0 |
+| `INVALID` | A check failed or the package violates its format. | 1 |
+| `INTEGRITY_ONLY` | Unsigned files match the supplied manifest under its V1 or V2 profile. Human review is required. | 3 |
+| `UNVERIFIED` | Required inputs, trusted key, profile or capabilities are unavailable. | 4 |
 
 ## Architecture Overview
 

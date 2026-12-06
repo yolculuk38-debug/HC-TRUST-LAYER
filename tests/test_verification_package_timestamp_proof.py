@@ -40,7 +40,7 @@ def test_timestamp_proof_not_provided(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["timestamp_proof"]["status"] == "NOT_PROVIDED"
     assert result["checks"]["timestamp_proof_checked"] is False
     assert result["checks"]["timestamp_proof_present"] is False
@@ -64,7 +64,7 @@ def test_timestamp_proof_present(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["timestamp_proof"]["status"] == "PRESENT"
     assert result["timestamp_proof"]["claimed_at"] == "2026-06-12T00:00:00Z"
     assert result["timestamp_proof"]["subject_sha256"] == subject_hash

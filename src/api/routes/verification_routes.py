@@ -6,16 +6,13 @@ compatibility while the transport layer is still under active development.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from dataclasses import asdict
 from typing import Any
 
 from src.api.models.verification_models import (
     FederationSourceSummary,
-    ProvenanceSummary,
     RevisionHistoryResult,
     TrustResult,
-    VerificationResult,
     VerificationState,
     WitnessSummary,
 )
@@ -23,24 +20,6 @@ from src.api.services.federation_registry import list_default_nodes
 
 
 EXPERIMENTAL_PROTOCOL_VERSION = "0.1.0-experimental"
-
-
-def get_verify(record_id: str) -> VerificationResult:
-    """Scaffold for `GET /verify/{record_id}`."""
-    now = datetime.now(tz=timezone.utc)
-    return VerificationResult(
-        record_id=record_id,
-        state=VerificationState.UNAVAILABLE,
-        trust_score=None,
-        provenance=ProvenanceSummary(
-            witness_count=0,
-            revision_state=VerificationState.UNAVAILABLE,
-            federation_state=VerificationState.UNAVAILABLE,
-            verification_timestamp=now,
-            provenance_status=VerificationState.UNAVAILABLE,
-            integrity_status=VerificationState.UNAVAILABLE,
-        ),
-    )
 
 
 def get_trust(record_id: str) -> TrustResult:

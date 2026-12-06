@@ -66,7 +66,7 @@ def test_wheel_packages_the_single_canonical_schema_source() -> None:
     configuration = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert configuration["tool"]["setuptools"]["data-files"] == {
-        "share/hc-trust-layer/schema": ["schema/record-v1.schema.json"]
+        "share/hc-trust-layer/schema": ["schema/record-v1.schema.json", "schema/manifest-v2.schema.json"]
     }
 
 

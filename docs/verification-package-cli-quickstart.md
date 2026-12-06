@@ -1,10 +1,20 @@
-# Verification Package CLI and Python Quickstart
+# Offline package CLI and Python quickstart
 
-This quickstart demonstrates the implemented local HC verification package hash core.
+On Linux with CPython 3.14, install the wheel and its locked dependencies before going offline. Key generation and publication use directory descriptors, procfs and a filesystem supporting exclusive rename. They stop if those guarantees are unavailable. V2 path comparisons require Unicode 16.0.0.
 
-It compares the bytes of package files listed by the local manifest with their declared SHA-256 digests and reports missing, conflicting, or out-of-bound inputs. It parses the manifest and optional proof JSON structures that the hash core reads, but treats other listed payload contents as opaque bytes; matching their hash does not validate their format or meaning. `VERIFIED` means these implemented package checks passed for this invocation. It does not authenticate the manifest author or prove legal truth, signer identity, witness authority, media provenance, an external timestamp, federation state, or production readiness. Consequential use still requires human-supervised validation.
+Create the key pair once. Enter its passphrase at the terminal. Keep the private key outside the input directory. Send the public key independently and confirm its printed SHA-256 fingerprint through a trusted channel.
 
-## Example package
+```sh
+hc-trust keygen --private-key desk.pem --public-key desk-public.pem
+hc-trust create-package evidence --out delivery.hcpkg --signing-key desk.pem
+hc-trust verify --package delivery.hcpkg --trusted-key desk-public.pem --summary
+```
+
+The input can be one file or a directory. A destination without the `.hcpkg` suffix creates a directory. Portable packages use uncompressed classic ZIP and must be smaller than 4 GiB. Select `--unsigned` explicitly for an integrity-only package. Use `--metadata claims.json` to include signed descriptive claims. Reviewers accept exit 0 only for a matching independently trusted key and verified signature, complete inventory, file sizes, SHA-256 and BLAKE3. Exit 3 is unsigned integrity, 1 is invalid, 4 is incomplete verification and 2 is a CLI usage error. The Python entry point is `verify_verification_package(path, trusted_key=public_key_path)`.
+
+See the [approved format and threat model](HC-Offline-Paket-V2-Tasarim.md) and [canonical manifest schema](../schema/manifest-v2.schema.json).
+
+## Legacy V1 example
 
 The repository includes a minimal sample package:
 
@@ -50,21 +60,21 @@ Run the installed CLI on the sample directory from the same repository root:
 hc-trust verify-package examples/verification-package/valid
 ```
 
-For a valid package, the command returns exit code `0` and prints JSON with:
+For a valid package, the command returns exit code `3` and prints JSON with:
 
 ```json
 {
-  "status": "VERIFIED",
-  "result_contract_version": "HC-LOCAL-VERIFICATION-RESULT-V1",
+  "status": "INTEGRITY_ONLY",
+  "result_contract_version": "HC-LOCAL-VERIFICATION-RESULT-V2",
   "result_dimensions": {
-    "integrity": "VERIFIED",
+    "integrity": "INTEGRITY_ONLY",
     "authentication": "NOT_PERFORMED",
     "identity_trust": "NOT_ESTABLISHED",
     "time": "NOT_AUTHENTICATED",
     "policy": "NOT_EVALUATED"
   },
   "human_final_authority": true,
-  "verified": true,
+  "verified": false,
   "advisory_only": true,
   "public_safe": true,
   "truth_guarantee": false,
@@ -87,7 +97,7 @@ For a valid package, the command returns exit code `0` and prints JSON with:
 }
 ```
 
-`issuer_proof.status: PRESENT` and `timestamp_proof.status: PRESENT` describe included files that were locally parsed and matched against the manifest. They do not mean issuer identity or an external clock was verified. The CLI can return exit code `0` while those stronger checks remain false.
+`issuer_proof.status: PRESENT` and `timestamp_proof.status: PRESENT` describe included files that were locally parsed and matched against the manifest. They do not mean issuer identity or an external clock was verified. The CLI can return exit code `3` while those stronger checks remain false.
 
 ## Run the operator summary
 
@@ -101,15 +111,15 @@ Expected summary fields include:
 
 ```text
 HC verification package summary
-result_contract_version: HC-LOCAL-VERIFICATION-RESULT-V1
-integrity: VERIFIED
+result_contract_version: HC-LOCAL-VERIFICATION-RESULT-V2
+integrity: INTEGRITY_ONLY
 authentication: NOT_PERFORMED
 identity_trust: NOT_ESTABLISHED
 time: NOT_AUTHENTICATED
 policy: NOT_EVALUATED
 human_final_authority: true
-status: VERIFIED
-verified: true
+status: INTEGRITY_ONLY
+verified: false
 files_checked: 1
 issuer_proof: PRESENT
 timestamp_proof: PRESENT
@@ -118,9 +128,9 @@ public_safe: true
 truth_guarantee: false
 ```
 
-The current V1 package verifier returns `VERIFIED` with exit code `0` when the local integrity checks pass, or `INVALID` with exit code `1` when evidence is missing or conflicting. `REVIEW_REQUIRED` is reserved in the result contract and also maps to exit code `1`. An empty file list is `INVALID` under the V1 manifest schema.
+The current V1 package verifier returns `INTEGRITY_ONLY` with exit code `3` when the local integrity checks pass, or `INVALID` with exit code `1` when evidence is missing or conflicting. `REVIEW_REQUIRED` is reserved in the result contract and also maps to exit code `1`. An empty file list is `INVALID` under the V1 manifest schema.
 
-`human_review_required` describes the integrity result. A `VERIFIED` result sets this field to `false` and preserves `human_final_authority: true` for consequential interpretation.
+`human_review_required` describes the integrity result. An `INTEGRITY_ONLY` result sets this field to `true` and preserves `human_final_authority: true` for consequential interpretation.
 
 SDK and JSON consumers can select the result contract using `result_contract_version`; `schema_version` identifies the input manifest. The legacy `status` field is the value of `result_dimensions.integrity`. For example, a manifest may match the bytes of a signed invoice, while the signer and the time of signing both remain unverified.
 
@@ -156,7 +166,7 @@ print(result["result_dimensions"]["integrity"])
 print(result["result_dimensions"]["authentication"])
 ```
 
-The included example prints `HC-LOCAL-VERIFICATION-RESULT-V1`, `VERIFIED`, and
+The included example prints `HC-LOCAL-VERIFICATION-RESULT-V2`, `INTEGRITY_ONLY`, and
 `NOT_PERFORMED` on separate lines.
 
 ## Inspect the signature/witness fixture package

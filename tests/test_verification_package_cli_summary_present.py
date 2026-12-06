@@ -37,9 +37,9 @@ def test_verify_package_cli_summary_reports_present_issuer_proof(tmp_path, capsy
     exit_code = main(["verify-package", str(package), "--summary"])
     output = capsys.readouterr().out
 
-    assert exit_code == 0
-    assert "status: VERIFIED" in output
-    assert "verified: true" in output
+    assert exit_code == 3
+    assert "status: INTEGRITY_ONLY" in output
+    assert "verified: false" in output
     assert "issuer_proof: PRESENT" in output
-    assert "human_review_required: false" in output
+    assert "human_review_required: true" in output
     assert "truth_guarantee: false" in output
