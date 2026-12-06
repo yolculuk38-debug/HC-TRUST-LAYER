@@ -384,7 +384,9 @@ async def test_event_policy_correlation_remains_append_only_and_telemetry_consis
     assert payload["public_exposure"] == "restricted"
     assert history_payload["replay_warning_visible"] is True
     assert isinstance(history_payload["events"], list)
-    assert len(history_payload["events"]) >= 3
+    assert [event["event_type"] for event in history_payload["events"]] == [
+        "trust_state_transition", "replay_warning",
+    ]
     assert all(event["public_safe"] is True for event in history_payload["events"])
     assert telemetry_runtime["advisory_only"] is True
     assert telemetry_runtime["public_safe"] is True
@@ -516,10 +518,8 @@ async def test_continuity_history_ordering_and_append_only_visibility(client: ht
 
     assert len(second_events) > len(first_events_snapshot)
     assert second_events[: len(first_events_snapshot)] == first_events_snapshot
-    assert [event["event_type"] for event in first_events_snapshot[:2]] == [
-        "trust_state_transition",
-        "continuity_checkpoint",
-    ]
+    assert first_events_snapshot[0]["event_type"] == "trust_state_transition"
+    assert all(event["event_type"] != "continuity_checkpoint" for event in second_events)
 
 
 @pytest.mark.anyio

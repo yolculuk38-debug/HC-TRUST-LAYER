@@ -14,6 +14,47 @@ The input can be one file or a directory. A destination without the `.hcpkg` suf
 
 See the [approved format and threat model](HC-Offline-Paket-V2-Tasarim.md) and [canonical manifest schema](../schema/manifest-v2.schema.json).
 
+## Supply descriptive metadata
+
+Save the following JSON as `claims.json` outside the evidence directory and add
+`--metadata claims.json` to `create-package`.
+
+```json
+{"author":"News desk","title":"Interview notes","created_at":"2026-12-01T12:00:00Z"}
+```
+
+Optional fields are `record_id`, `author`, `title`, `source`, `created_at`,
+`witnesses`, and `status`. Use an array of distinct strings for `witnesses`
+and UTC in the format shown for `created_at`. A signing key authenticates these
+claims as supplied. The author, event time and witness identities still need
+independent evidence.
+
+## Choose a trusted key
+
+The receiving newsroom or archive chooses who may sign for each purpose.
+For example, an editor confirms the desk custodian's full `sha256:` fingerprint
+by calling a previously known number. To compute the fingerprint of the
+received public key in the installed HC environment, run:
+
+```sh
+python - desk-public.pem <<'PYTHON'
+import hashlib
+import sys
+from pathlib import Path
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
+key = load_pem_public_key(Path(sys.argv[1]).read_bytes())
+print("sha256:" + hashlib.sha256(key.public_bytes_raw()).hexdigest())
+PYTHON
+```
+
+Compare every digit with the custodian's fingerprint. Keep the approved PEM
+outside deliveries, alongside the custodian's name, permitted use and date of
+approval. Pass this local copy to `--trusted-key`. If a key is replaced, repeat
+the independent check. If it is lost or compromised, stop accepting it for
+new deliveries and review earlier packages using independently dated records.
+The offline verifier has no revocation feed or authenticated signing time.
+
 ## Legacy V1 example
 
 The repository includes a minimal sample package:

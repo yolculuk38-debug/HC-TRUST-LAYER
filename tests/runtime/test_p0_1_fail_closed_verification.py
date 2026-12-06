@@ -489,3 +489,25 @@ async def test_structured_canonical_success_remains_unqueued(
     assert payload["escalation_queued"] is False
     assert payload["qr_scan_summary"]["escalation_queued"] is False
     assert QUEUE_STORE.escalation_queue == []
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("record_id", ["HC-CHECKS-2026-0001", "continuity-warning"])
+async def test_reading_a_snapshot_cannot_establish_continuity(client, monkeypatch, record_id):
+    known_id = "HC-CHECKS-2026-0001"
+    record = _canonical_record(known_id, "ordinary report")
+    monkeypatch.setattr(verify_route, "PIPELINE", ValidatorPipeline(canonical_records={known_id: record}))
+    first = await client.get(f"/qr/{record_id}")
+    second = await client.post(f"/verify/{record_id}", json={
+        "qr_input": json.dumps({"record_id": record_id, "note": "continuity-warning"}),
+    })
+    assert first.json()["hash_verified"] is (record_id == known_id)
+    for response in (first, second):
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["continuity_status"] == "not_checked"
+        assert payload["continuity_warning"] is False
+        assert payload["degraded_runtime"] is False
+    history = (await client.get(f"/verify/{record_id}/history")).json()["events"]
+    assert any(event["event_type"] == "trust_state_transition" for event in history)
+    assert all(event["event_type"] != "continuity_checkpoint" for event in history)

@@ -44,7 +44,8 @@ This shape is intentionally narrow because the GET route does not run the QR val
 
 - `trust_state`
 - `replay_warning`
-- `continuity_warning`
+- `continuity_status` (currently `not_checked` for a single snapshot)
+- `continuity_warning` (compatibility flag; false when no warning was observed)
 - `degraded_runtime`
 - `recovery_mode`
 - `public_exposure`

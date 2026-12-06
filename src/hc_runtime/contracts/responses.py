@@ -25,6 +25,7 @@ QR_VERIFICATION_RESPONSE_KEYS: tuple[str, ...] = (
     *PUBLIC_RESPONSE_RECORD_KEYS,
     "trust_state",
     "replay_warning",
+    "continuity_status",
     "continuity_warning",
     "degraded_runtime",
     "recovery_mode",

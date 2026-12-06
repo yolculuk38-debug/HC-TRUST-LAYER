@@ -85,6 +85,7 @@ def _run_isolated_qr_flow(
     *,
     record_id: str,
     qr_input: str,
+    continuity_ok: bool = True,
     event_store: RuntimeEventStore | None = None,
     queue_store: RuntimeQueueStore | None = None,
 ) -> tuple[dict[str, object], RuntimeEventStore, RuntimeQueueStore]:
@@ -98,10 +99,6 @@ def _run_isolated_qr_flow(
     queue_store.enqueue_verification({"record_id": record_id, "qr_input": qr_input})
     pipeline_result = pipeline.run(record_id=record_id, qr_input=qr_input)
     replay_warning = "replay" in qr_input.lower()
-    continuity_ok = (
-        "continuity-warning" not in qr_input.lower()
-        and "continuity-warning" not in record_id.lower()
-    )
     degraded_mode = "degraded" in qr_input.lower() or "degraded" in record_id.lower() or not continuity_ok
 
     trust_state, warnings = decision_engine.classify(
