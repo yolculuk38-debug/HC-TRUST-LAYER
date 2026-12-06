@@ -1,26 +1,20 @@
-"""Local HC:// verification package hash verifier.
-
-This module implements the first usable verification-package core:
-manifest-listed file existence and SHA-256 integrity checks.
-
-It is intentionally local-only and advisory-only. It verifies package integrity,
-not legal truth, QR authenticity, signature validity, witness authority, timestamp
-authority, or production readiness.
-"""
+"""Version-dispatched local package verification and the legacy SHA-256 reader."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from functools import lru_cache
 import hashlib
 from importlib import resources
 import json
-import os
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from .package_io import bounded, regular
+
 VERIFICATION_PACKAGE_HASH_CORE_VERSION = "HC-VERIFICATION-PACKAGE-HASH-CORE-V1"
-VERIFICATION_PACKAGE_RESULT_VERSION = "HC-LOCAL-VERIFICATION-RESULT-V1"
+VERIFICATION_PACKAGE_RESULT_VERSION = "HC-LOCAL-VERIFICATION-RESULT-V2"
 VERIFICATION_PACKAGE_MANIFEST_SCHEMA_VERSION = "HC-LOCAL-VERIFICATION-MANIFEST-V1"
 ISSUER_PROOF_REQUIRED_FIELDS = ("issuer", "statement")
 TIMESTAMP_PROOF_REQUIRED_FIELDS = ("claimed_at", "subject_sha256")
@@ -32,6 +26,8 @@ WITNESS_PROOF_FIELDS = frozenset(WITNESS_PROOF_REQUIRED_FIELDS)
 
 class VerificationPackageStatus:
     VERIFIED = "VERIFIED"
+    UNVERIFIED = "UNVERIFIED"
+    INTEGRITY_ONLY = "INTEGRITY_ONLY"
     INVALID = "INVALID"
     REVIEW_REQUIRED = "REVIEW_REQUIRED"
 
@@ -104,77 +100,19 @@ def _contains_symlink_component(package_root: Path, relative_path: str) -> bool:
     return False
 
 
-def _collect_package_inventory(
-    package_root: Path,
-    conflicting_evidence: list[str],
-) -> set[str]:
-    inventory: set[str] = set()
-    pending_directories = [package_root]
+def verify_verification_package(package_path: str | Path, trusted_key: str | Path | None = None) -> dict[str, Any]:
+    """Verify the supplied package against its profile and optional external trust anchor."""
+    from .offline_package import verify
 
-    while pending_directories:
-        directory = pending_directories.pop()
-        try:
-            entries = list(os.scandir(directory))
-        except OSError:
-            relative = directory.relative_to(package_root).as_posix()
-            conflicting_evidence.append(f"package_directory_unreadable:{relative or '.'}")
-            continue
-
-        for entry in entries:
-            entry_path = Path(entry.path)
-            relative_path = entry_path.relative_to(package_root).as_posix()
-            if entry.is_symlink():
-                conflicting_evidence.append(f"package_symlink_not_allowed:{relative_path}")
-                continue
-            if entry.is_dir(follow_symlinks=False):
-                pending_directories.append(entry_path)
-                continue
-            if entry.is_file(follow_symlinks=False):
-                if relative_path != "manifest.json":
-                    inventory.add(relative_path)
-                continue
-            conflicting_evidence.append(f"package_special_file_not_allowed:{relative_path}")
-
-    return inventory
+    return verify(package_path, trusted_key)
 
 
-def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
-    """Verify a local verification package directory against manifest digests.
-
-    Expected minimal manifest shape::
-
-        {
-          "package_id": "HC-PKG-...",
-          "schema_version": "...",
-          "record_id": "HC-...",
-          "files": [
-            {"path": "metadata/source-info.json", "sha256": "..."}
-          ]
-        }
-
-    Optional issuer evidence shape::
-
-        {
-          "issuer_proof": {"path": "issuer-proof.json", "sha256": "..."}
-        }
-
-    Optional timestamp evidence shape::
-
-        {
-          "timestamp_proof": {"path": "timestamp-proof.json", "sha256": "..."}
-        }
-
-    Optional witness evidence shape::
-
-        {
-          "witness_proof": {"path": "witness-proof.json", "sha256": "..."}
-        }
-
-    File entries use the canonical ``sha256`` field and may state
-    ``algorithm: sha256`` explicitly.
-    """
-
+def _verify_v1(package_path, manifest, inventory_paths, root_fd):
     package_root = Path(package_path)
+
+    def open_payload(path):
+        return regular(path.relative_to(package_root), root=root_fd)
+
     manifest_path = package_root / "manifest.json"
     warnings: list[str] = []
     missing_evidence: list[str] = []
@@ -184,82 +122,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
     timestamp_proof = _timestamp_proof_not_provided()
     witness_proof = _witness_proof_not_provided()
 
-    if package_root.is_symlink():
-        conflicting_evidence.append("package_path_symlink_not_allowed")
-        return _build_response(
-            status=VerificationPackageStatus.INVALID,
-            package_root=package_root,
-            manifest_path=manifest_path,
-            files=file_results,
-            issuer_proof=issuer_proof,
-            timestamp_proof=timestamp_proof,
-            witness_proof=witness_proof,
-            missing_evidence=missing_evidence,
-            conflicting_evidence=conflicting_evidence,
-            warnings=warnings,
-        )
-
-    if not package_root.exists():
-        missing_evidence.append("package_path_missing")
-        return _build_response(
-            status=VerificationPackageStatus.INVALID,
-            package_root=package_root,
-            manifest_path=manifest_path,
-            files=file_results,
-            issuer_proof=issuer_proof,
-            timestamp_proof=timestamp_proof,
-            witness_proof=witness_proof,
-            missing_evidence=missing_evidence,
-            conflicting_evidence=conflicting_evidence,
-            warnings=warnings,
-        )
-
-    if not package_root.is_dir():
-        conflicting_evidence.append("package_path_not_directory")
-        return _build_response(
-            status=VerificationPackageStatus.INVALID,
-            package_root=package_root,
-            manifest_path=manifest_path,
-            files=file_results,
-            issuer_proof=issuer_proof,
-            timestamp_proof=timestamp_proof,
-            witness_proof=witness_proof,
-            missing_evidence=missing_evidence,
-            conflicting_evidence=conflicting_evidence,
-            warnings=warnings,
-        )
-
-    try:
-        package_root_resolved = package_root.resolve(strict=True)
-    except OSError:
-        conflicting_evidence.append("package_path_unresolvable")
-        return _build_response(
-            status=VerificationPackageStatus.INVALID,
-            package_root=package_root,
-            manifest_path=manifest_path,
-            files=file_results,
-            issuer_proof=issuer_proof,
-            timestamp_proof=timestamp_proof,
-            witness_proof=witness_proof,
-            missing_evidence=missing_evidence,
-            conflicting_evidence=conflicting_evidence,
-            warnings=warnings,
-        )
-
-    manifest = _load_manifest(manifest_path, missing_evidence, conflicting_evidence)
-    if manifest is None:
-        return _build_response(
-            status=VerificationPackageStatus.INVALID,
-            package_root=package_root,
-            manifest_path=manifest_path,
-            files=file_results,
-            issuer_proof=issuer_proof,
-            timestamp_proof=timestamp_proof,
-            witness_proof=witness_proof,
-            missing_evidence=missing_evidence,
-            conflicting_evidence=conflicting_evidence,
-            warnings=warnings,
-        )
+    package_root_resolved = package_root.resolve(strict=True)
 
     try:
         schema_errors = _manifest_schema_errors(manifest)
@@ -305,6 +168,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
                 package_root=package_root,
                 package_root_resolved=package_root_resolved,
                 entry=entry,
+                read_digest=lambda path: _sha256_file(path, open_payload),
                 missing_evidence=missing_evidence,
                 conflicting_evidence=conflicting_evidence,
                 warnings=warnings,
@@ -312,6 +176,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
         )
 
     issuer_proof = _verify_issuer_proof_entry(
+        opener=open_payload,
         package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=manifest.get("issuer_proof"),
@@ -321,6 +186,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
     )
     local_subject_sha256s = _collect_local_subject_sha256s(file_results)
     timestamp_proof = _verify_timestamp_proof_entry(
+        opener=open_payload,
         package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=manifest.get("timestamp_proof"),
@@ -330,6 +196,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
         warnings=warnings,
     )
     witness_proof = _verify_witness_proof_entry(
+        opener=open_payload,
         package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=manifest.get("witness_proof"),
@@ -348,7 +215,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
                 if relative_path in declared_paths:
                     conflicting_evidence.append(f"manifest_file_path_duplicate:{relative_path}")
                 declared_paths.add(relative_path)
-    inventory = _collect_package_inventory(package_root, conflicting_evidence)
+    inventory = set(inventory_paths) - {"manifest.json"}
     for unlisted_path in sorted(inventory - declared_paths):
         conflicting_evidence.append(f"package_file_unlisted:{unlisted_path}")
 
@@ -357,7 +224,7 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
     elif warnings or not files:
         status = VerificationPackageStatus.REVIEW_REQUIRED
     else:
-        status = VerificationPackageStatus.VERIFIED
+        status = VerificationPackageStatus.INTEGRITY_ONLY
 
     return _build_response(
         status=status,
@@ -374,53 +241,6 @@ def verify_verification_package(package_path: str | Path) -> dict[str, Any]:
     )
 
 
-def _load_manifest(
-    manifest_path: Path,
-    missing_evidence: list[str],
-    conflicting_evidence: list[str],
-) -> dict[str, Any] | None:
-    if manifest_path.is_symlink():
-        conflicting_evidence.append("manifest_json_symlink_not_allowed")
-        return None
-
-    if not manifest_path.exists():
-        missing_evidence.append("manifest_json_missing")
-        return None
-
-    if not manifest_path.is_file():
-        conflicting_evidence.append("manifest_json_not_file")
-        return None
-
-    try:
-        with manifest_path.open("r", encoding="utf-8") as handle:
-            manifest = json.load(
-                handle,
-                object_pairs_hook=_unique_json_object,
-                parse_constant=_reject_nonstandard_json_constant,
-            )
-    except DuplicateJsonObjectKeyError:
-        conflicting_evidence.append("manifest_json_duplicate_key")
-        return None
-    except json.JSONDecodeError:
-        conflicting_evidence.append("manifest_json_invalid")
-        return None
-    except NonStandardJsonConstantError:
-        conflicting_evidence.append("manifest_json_invalid")
-        return None
-    except RecursionError:
-        conflicting_evidence.append("manifest_json_invalid")
-        return None
-    except (OSError, UnicodeDecodeError):
-        conflicting_evidence.append("manifest_json_unreadable")
-        return None
-
-    if not isinstance(manifest, dict):
-        conflicting_evidence.append("manifest_json_not_object")
-        return None
-
-    return manifest
-
-
 def _verify_manifest_file_entry(
     *,
     package_root: Path,
@@ -429,6 +249,7 @@ def _verify_manifest_file_entry(
     missing_evidence: list[str],
     conflicting_evidence: list[str],
     warnings: list[str],
+    read_digest: Callable[[Path], str],
 ) -> dict[str, Any]:
     if not isinstance(entry, dict):
         conflicting_evidence.append("manifest_file_entry_not_object")
@@ -507,7 +328,7 @@ def _verify_manifest_file_entry(
         }
 
     try:
-        actual = _sha256_file(file_path)
+        actual = read_digest(file_path)
     except OSError:
         conflicting_evidence.append(f"manifest_file_unreadable:{relative_path}")
         return {
@@ -534,8 +355,71 @@ def _verify_manifest_file_entry(
     }
 
 
+def _read_package_proof(
+    *,
+    opener,
+    package_root: Path,
+    package_root_resolved: Path,
+    entry: dict[str, Any],
+    missing_evidence: list[str],
+    conflicting_evidence: list[str],
+    warnings: list[str],
+    proof_kind: str,
+    verification_flag: str,
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    content = b""
+
+    def read_proof_digest(path: Path) -> str:
+        nonlocal content
+        with opener(path) as handle:
+            content = bounded(handle)
+        return hashlib.sha256(content).hexdigest()
+
+    file_result = _verify_manifest_file_entry(
+        package_root=package_root,
+        package_root_resolved=package_root_resolved,
+        entry=entry,
+        missing_evidence=missing_evidence,
+        conflicting_evidence=conflicting_evidence,
+        warnings=warnings,
+        read_digest=read_proof_digest,
+    )
+    relative_path = file_result["path"]
+    result = {
+        "status": file_result["status"],
+        "checked": True,
+        "path": relative_path,
+        "file": file_result,
+        verification_flag: False,
+    }
+    if file_result["status"] != "MATCH":
+        return result, None
+
+    try:
+        proof = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_nonstandard_json_constant,
+        )
+        if isinstance(proof, dict):
+            return result, proof
+        error = "json_not_object"
+    except DuplicateJsonObjectKeyError:
+        error = "json_duplicate_key"
+    except (json.JSONDecodeError, NonStandardJsonConstantError, RecursionError):
+        error = "json_invalid"
+    except UnicodeDecodeError:
+        error = "json_unreadable"
+
+    reason = f"{proof_kind}_proof_{error}"
+    conflicting_evidence.append(f"{reason}:{relative_path}")
+    result.update({"status": "INVALID", "reason": reason})
+    return result, None
+
+
 def _verify_issuer_proof_entry(
     *,
+    opener,
     package_root: Path,
     package_root_resolved: Path,
     entry: Any,
@@ -556,56 +440,20 @@ def _verify_issuer_proof_entry(
             "reason": "entry_not_object",
         }
 
-    file_result = _verify_manifest_file_entry(
-        package_root=package_root,
+    result, proof = _read_package_proof(
+        opener=opener,        package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=entry,
         missing_evidence=missing_evidence,
         conflicting_evidence=conflicting_evidence,
         warnings=warnings,
+        proof_kind="issuer",
+        verification_flag="identity_verified",
     )
-    relative_path = file_result.get("path")
-    result: dict[str, Any] = {
-        "status": file_result["status"],
-        "checked": True,
-        "path": relative_path,
-        "file": file_result,
-        "identity_verified": False,
-    }
-
-    if file_result["status"] != "MATCH":
+    if proof is None:
         return result
 
-    proof_path = package_root / str(relative_path)
-    try:
-        with proof_path.open("r", encoding="utf-8") as handle:
-            proof = json.load(
-                handle,
-                object_pairs_hook=_unique_json_object,
-                parse_constant=_reject_nonstandard_json_constant,
-            )
-    except DuplicateJsonObjectKeyError:
-        conflicting_evidence.append(f"issuer_proof_json_duplicate_key:{relative_path}")
-        result.update({"status": "INVALID", "reason": "issuer_proof_json_duplicate_key"})
-        return result
-    except json.JSONDecodeError:
-        conflicting_evidence.append(f"issuer_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "issuer_proof_json_invalid"})
-        return result
-    except (NonStandardJsonConstantError, RecursionError):
-        conflicting_evidence.append(f"issuer_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "issuer_proof_json_invalid"})
-        return result
-    except (OSError, UnicodeDecodeError):
-        conflicting_evidence.append(f"issuer_proof_json_unreadable:{relative_path}")
-        result.update({"status": "INVALID", "reason": "issuer_proof_json_unreadable"})
-        return result
-
-    if not isinstance(proof, dict):
-        conflicting_evidence.append(f"issuer_proof_json_not_object:{relative_path}")
-        result.update({"status": "INVALID", "reason": "issuer_proof_json_not_object"})
-        return result
-
+    relative_path = result["path"]
     unknown_fields = set(proof) - ISSUER_PROOF_FIELDS
     if unknown_fields:
         conflicting_evidence.append(f"issuer_proof_json_unknown_fields:{relative_path}")
@@ -636,6 +484,7 @@ def _verify_issuer_proof_entry(
 
 def _verify_timestamp_proof_entry(
     *,
+    opener,
     package_root: Path,
     package_root_resolved: Path,
     entry: Any,
@@ -651,56 +500,20 @@ def _verify_timestamp_proof_entry(
         conflicting_evidence.append("timestamp_proof_entry_not_object")
         return {"status": "INVALID", "checked": True, "path": None, "reason": "entry_not_object"}
 
-    file_result = _verify_manifest_file_entry(
-        package_root=package_root,
+    result, proof = _read_package_proof(
+        opener=opener,        package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=entry,
         missing_evidence=missing_evidence,
         conflicting_evidence=conflicting_evidence,
         warnings=warnings,
+        proof_kind="timestamp",
+        verification_flag="external_verified",
     )
-    relative_path = file_result.get("path")
-    result: dict[str, Any] = {
-        "status": file_result["status"],
-        "checked": True,
-        "path": relative_path,
-        "file": file_result,
-        "external_verified": False,
-    }
-
-    if file_result["status"] != "MATCH":
+    if proof is None:
         return result
 
-    proof_path = package_root / str(relative_path)
-    try:
-        with proof_path.open("r", encoding="utf-8") as handle:
-            proof = json.load(
-                handle,
-                object_pairs_hook=_unique_json_object,
-                parse_constant=_reject_nonstandard_json_constant,
-            )
-    except DuplicateJsonObjectKeyError:
-        conflicting_evidence.append(f"timestamp_proof_json_duplicate_key:{relative_path}")
-        result.update({"status": "INVALID", "reason": "timestamp_proof_json_duplicate_key"})
-        return result
-    except json.JSONDecodeError:
-        conflicting_evidence.append(f"timestamp_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "timestamp_proof_json_invalid"})
-        return result
-    except (NonStandardJsonConstantError, RecursionError):
-        conflicting_evidence.append(f"timestamp_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "timestamp_proof_json_invalid"})
-        return result
-    except (OSError, UnicodeDecodeError):
-        conflicting_evidence.append(f"timestamp_proof_json_unreadable:{relative_path}")
-        result.update({"status": "INVALID", "reason": "timestamp_proof_json_unreadable"})
-        return result
-
-    if not isinstance(proof, dict):
-        conflicting_evidence.append(f"timestamp_proof_json_not_object:{relative_path}")
-        result.update({"status": "INVALID", "reason": "timestamp_proof_json_not_object"})
-        return result
-
+    relative_path = result["path"]
     unknown_fields = set(proof) - TIMESTAMP_PROOF_FIELDS
     if unknown_fields:
         conflicting_evidence.append(f"timestamp_proof_json_unknown_fields:{relative_path}")
@@ -752,6 +565,7 @@ def _verify_timestamp_proof_entry(
 
 def _verify_witness_proof_entry(
     *,
+    opener,
     package_root: Path,
     package_root_resolved: Path,
     entry: Any,
@@ -767,56 +581,20 @@ def _verify_witness_proof_entry(
         conflicting_evidence.append("witness_proof_entry_not_object")
         return {"status": "INVALID", "checked": True, "path": None, "reason": "entry_not_object"}
 
-    file_result = _verify_manifest_file_entry(
-        package_root=package_root,
+    result, proof = _read_package_proof(
+        opener=opener,        package_root=package_root,
         package_root_resolved=package_root_resolved,
         entry=entry,
         missing_evidence=missing_evidence,
         conflicting_evidence=conflicting_evidence,
         warnings=warnings,
+        proof_kind="witness",
+        verification_flag="signature_verified",
     )
-    relative_path = file_result.get("path")
-    result: dict[str, Any] = {
-        "status": file_result["status"],
-        "checked": True,
-        "path": relative_path,
-        "file": file_result,
-        "signature_verified": False,
-    }
-
-    if file_result["status"] != "MATCH":
+    if proof is None:
         return result
 
-    proof_path = package_root / str(relative_path)
-    try:
-        with proof_path.open("r", encoding="utf-8") as handle:
-            proof = json.load(
-                handle,
-                object_pairs_hook=_unique_json_object,
-                parse_constant=_reject_nonstandard_json_constant,
-            )
-    except DuplicateJsonObjectKeyError:
-        conflicting_evidence.append(f"witness_proof_json_duplicate_key:{relative_path}")
-        result.update({"status": "INVALID", "reason": "witness_proof_json_duplicate_key"})
-        return result
-    except json.JSONDecodeError:
-        conflicting_evidence.append(f"witness_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "witness_proof_json_invalid"})
-        return result
-    except (NonStandardJsonConstantError, RecursionError):
-        conflicting_evidence.append(f"witness_proof_json_invalid:{relative_path}")
-        result.update({"status": "INVALID", "reason": "witness_proof_json_invalid"})
-        return result
-    except (OSError, UnicodeDecodeError):
-        conflicting_evidence.append(f"witness_proof_json_unreadable:{relative_path}")
-        result.update({"status": "INVALID", "reason": "witness_proof_json_unreadable"})
-        return result
-
-    if not isinstance(proof, dict):
-        conflicting_evidence.append(f"witness_proof_json_not_object:{relative_path}")
-        result.update({"status": "INVALID", "reason": "witness_proof_json_not_object"})
-        return result
-
+    relative_path = result["path"]
     unknown_fields = set(proof) - WITNESS_PROOF_FIELDS
     if unknown_fields:
         conflicting_evidence.append(f"witness_proof_json_unknown_fields:{relative_path}")
@@ -927,9 +705,9 @@ def _is_valid_claimed_at(value: str) -> bool:
     return parsed.tzinfo is not None and parsed.tzinfo.utcoffset(parsed) is not None
 
 
-def _sha256_file(file_path: Path) -> str:
+def _sha256_file(file_path: Path, opener) -> str:
     digest = hashlib.sha256()
-    with file_path.open("rb") as handle:
+    with opener(file_path) as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
@@ -951,6 +729,8 @@ def _build_response(
 ) -> dict[str, Any]:
     return {
         "verifier_version": VERIFICATION_PACKAGE_HASH_CORE_VERSION,
+        "profile": VERIFICATION_PACKAGE_MANIFEST_SCHEMA_VERSION,
+        "reasons": sorted(set(missing_evidence + conflicting_evidence + warnings)),
         "result_contract_version": VERIFICATION_PACKAGE_RESULT_VERSION,
         "result_dimensions": {
             "integrity": status,
@@ -961,11 +741,11 @@ def _build_response(
         },
         "human_final_authority": True,
         "status": status,
-        "verified": status == VerificationPackageStatus.VERIFIED,
+        "verified": False,
         "advisory_only": True,
         "public_safe": True,
         "truth_guarantee": False,
-        "human_review_required": status != VerificationPackageStatus.VERIFIED,
+        "human_review_required": True,
         "package_path": str(package_root),
         "manifest_path": str(manifest_path),
         "package_id": manifest.get("package_id") if manifest else None,
@@ -975,6 +755,13 @@ def _build_response(
             "manifest_present": manifest is not None,
             "manifest_files_checked": len(files),
             "sha256_only": True,
+            "sha256": "PASS" if status == "INTEGRITY_ONLY" else "NOT_CHECKED",
+            "blake3": "NOT_APPLICABLE",
+            "signature": "NOT_APPLICABLE",
+            "key_match": "NOT_APPLICABLE",
+            "size": "NOT_APPLICABLE",
+            "inventory": "PASS" if status == "INTEGRITY_ONLY" else "NOT_CHECKED",
+            "schema": "PASS" if status == "INTEGRITY_ONLY" else "NOT_CHECKED",
             "issuer_proof_checked": issuer_proof.get("checked", False),
             "issuer_proof_present": issuer_proof.get("status") == "PRESENT",
             "issuer_identity_verified": issuer_proof.get("identity_verified", False),

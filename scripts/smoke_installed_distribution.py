@@ -120,12 +120,12 @@ def main() -> int:
         }
         (package / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         sdk = verify_verification_package(package)
-        result = json.loads(run_cli(["verify-package", str(package)]))
-        require(result == sdk and result["status"] == "VERIFIED", "Installed SDK/CLI integrity result differs")
+        result = json.loads(run_cli(["verify-package", str(package)], expected=3))
+        require(result == sdk and result["status"] == "INTEGRITY_ONLY", "Installed SDK/CLI integrity result differs")
         require(
-            result["result_contract_version"] == "HC-LOCAL-VERIFICATION-RESULT-V1"
+            result["result_contract_version"] == "HC-LOCAL-VERIFICATION-RESULT-V2"
             and result["result_dimensions"] == {
-                "integrity": "VERIFIED",
+                "integrity": "INTEGRITY_ONLY",
                 "authentication": "NOT_PERFORMED",
                 "identity_trust": "NOT_ESTABLISHED",
                 "time": "NOT_AUTHENTICATED",
@@ -136,17 +136,23 @@ def main() -> int:
         )
         require(result["checks"]["signatures_verified"] is False, "File integrity must not grant signature authority")
         require(result["truth_guarantee"] is False, "File integrity must not grant truth authority")
-        summary = run_cli(["verify-package", str(package), "--summary"]).splitlines()
+        summary = run_cli(["verify-package", str(package), "--summary"], expected=3).splitlines()
         require(
             {
-                "status: VERIFIED",
-                "integrity: VERIFIED",
+                "status: INTEGRITY_ONLY",
+                "integrity: INTEGRITY_ONLY",
                 "authentication: NOT_PERFORMED",
                 "human_final_authority: true",
             }.issubset(summary),
             "Installed summary did not expose the integrity and authentication boundary",
         )
         checks.append("real_file_package_sdk_json_summary")
+
+        portable = package.parent / "portable.hcpkg"
+        run_cli(["create-package", str(evidence), "--out", str(portable), "--unsigned"])
+        portable_result = json.loads(run_cli(["verify", "--package", str(portable)], expected=3))
+        require(portable_result["checks"]["blake3"] == "PASS", "Installed V2 digest check missing")
+        checks.append("offline_v2_portable_roundtrip")
 
         evidence.write_bytes(b"tampered")
         result = json.loads(run_cli(["verify-package", str(package)], expected=1))

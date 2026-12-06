@@ -42,16 +42,23 @@ def test_verification_package_hash_core_verifies_manifest_files(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
-    assert result["verified"] is True
+    assert result["status"] == "INTEGRITY_ONLY"
+    assert result["verified"] is False
     assert result["advisory_only"] is True
     assert result["public_safe"] is True
     assert result["truth_guarantee"] is False
-    assert result["human_review_required"] is False
+    assert result["human_review_required"] is True
     assert result["checks"] == {
         "manifest_present": True,
         "manifest_files_checked": 1,
         "sha256_only": True,
+        "sha256": "PASS",
+        "schema": "PASS",
+        "inventory": "PASS",
+        "size": "NOT_APPLICABLE",
+        "blake3": "NOT_APPLICABLE",
+        "signature": "NOT_APPLICABLE",
+        "key_match": "NOT_APPLICABLE",
         "issuer_proof_checked": False,
         "issuer_proof_present": False,
         "issuer_identity_verified": False,
@@ -143,8 +150,8 @@ def test_verification_package_hash_core_requires_manifest(tmp_path):
     result = verify_verification_package(package)
 
     assert result["status"] == "INVALID"
-    assert result["checks"]["manifest_present"] is False
-    assert "manifest_json_missing" in result["missing_evidence"]
+    assert result["checks"]["schema"] == "NOT_CHECKED"
+    assert "manifest_json_missing" in result["reasons"]
 
 
 def test_verification_package_hash_core_rejects_manifest_directory(tmp_path):
@@ -194,7 +201,7 @@ def test_verification_package_issuer_proof_present(tmp_path):
 
     result = verify_verification_package(package)
 
-    assert result["status"] == "VERIFIED"
+    assert result["status"] == "INTEGRITY_ONLY"
     assert result["checks"]["issuer_proof_checked"] is True
     assert result["checks"]["issuer_proof_present"] is True
     assert result["checks"]["issuer_identity_verified"] is False
@@ -232,7 +239,7 @@ def test_verification_package_issuer_proof_missing(tmp_path):
     assert result["checks"]["issuer_identity_verified"] is False
     assert result["issuer_proof"]["status"] == "MISSING"
     assert result["issuer_proof"]["identity_verified"] is False
-    assert "file_missing:issuer-proof.json" in result["missing_evidence"]
+    assert "file_missing:issuer-proof.json" in result["reasons"]
 
 
 def test_verification_package_issuer_proof_malformed(tmp_path):

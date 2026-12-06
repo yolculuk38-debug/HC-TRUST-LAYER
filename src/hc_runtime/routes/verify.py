@@ -241,20 +241,6 @@ def _run_qr_flow(*, record_id: str, qr_input: str) -> dict[str, object]:
     return _canonical_qr_payload(payload)
 
 
-@router.get("/verify/{record_id}")
-def verify(record_id: str) -> dict[str, object]:
-    EVENT_STORE.append_continuity_checkpoint(record_id=record_id, continuity_ok=True, warnings=[])
-    return advisory_response(
-        record_id=record_id,
-        message=(
-            "HC:// reference runtime placeholder response. "
-            "Advisory only with no truth guarantee, no canonical record mutation, "
-            "and no private data exposure."
-        ),
-        warnings=["Reference runtime response is advisory and requires human-supervised validation."],
-    )
-
-
 @router.post("/verify/{record_id}")
 def verify_qr(record_id: str, request: VerifyRequest) -> dict[str, object]:
     return _run_qr_flow(record_id=record_id, qr_input=request.qr_input)

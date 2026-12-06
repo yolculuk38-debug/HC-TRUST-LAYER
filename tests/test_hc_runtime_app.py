@@ -45,23 +45,11 @@ async def test_health_endpoint_returns_advisory_runtime_status(client: httpx.Asy
 
 
 @pytest.mark.anyio
-async def test_verify_endpoint_returns_advisory_placeholder_contract(client: httpx.AsyncClient) -> None:
-    response = await client.get("/verify/placeholder-record")
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["record_id"] == "placeholder-record"
-    assert payload["status"] == "ADVISORY"
-    assert payload["advisory_only"] is True
-    assert payload["runtime_stage"] == "prototype"
-    assert payload["verification_mode"] == "advisory"
-    assert payload["public_safe"] is True
-    assert payload["traceable"] is True
-    assert payload["truth_guarantee"] is False
-    assert payload["human_review_required"] is bool(payload["warnings"])
-    assert isinstance(payload["warnings"], list)
-    assert "no truth guarantee" in payload["message"].lower()
-    assert "truth guarantee" in payload["message"].lower()
+async def test_unsupported_verify_get_writes_no_history(client: httpx.AsyncClient) -> None:
+    response = await client.get("/verify/unknown-record")
+    assert response.status_code == 405
+    history = (await client.get("/verify/unknown-record/history")).json()
+    assert history["events"] == []
 
 
 @pytest.mark.anyio

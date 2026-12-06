@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HC offline evidence package manifest v2",
+  "$comment": "Structural validation only. The companion profile defines strict decoding, signature bytes, trusted keys, path safety, inventory equality and file digests. Resolve this schema locally.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package_id", "metadata", "files", "signer", "signature"],
+  "properties": {
+    "schema_version": {"const": "HC-LOCAL-VERIFICATION-MANIFEST-V2"},
+    "package_id": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_id": {"$ref": "#/$defs/claim"},
+        "author": {"$ref": "#/$defs/claim"},
+        "title": {"$ref": "#/$defs/claim"},
+        "source": {"$ref": "#/$defs/claim"},
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "minLength": 20,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+        },
+        "witnesses": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/claim"}
+        },
+        "status": {"$ref": "#/$defs/claim"}
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "sha256", "blake3"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+          },
+          "size": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+          "sha256": {"$ref": "#/$defs/digest256"},
+          "blake3": {"$ref": "#/$defs/digest256"}
+        }
+      }
+    },
+    "signer": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/signer"}]},
+    "signature": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/signature"}]}
+  },
+  "if": {"properties": {"signer": {"type": "null"}}},
+  "then": {"properties": {"signature": {"type": "null"}}},
+  "else": {"properties": {"signature": {"$ref": "#/$defs/signature"}}},
+  "$defs": {
+    "claim": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "digest256": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "kid"],
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "kid": {"type": "string", "minLength": 71, "maxLength": 71, "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "value"],
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "value": {"type": "string", "minLength": 86, "maxLength": 86, "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"}
+      }
+    }
+  }
+}

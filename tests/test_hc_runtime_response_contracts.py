@@ -100,7 +100,7 @@ def test_verify_route_uses_advisory_response_contract_builder() -> None:
     verify_route = Path("src/hc_runtime/routes/verify.py").read_text(encoding="utf-8")
 
     assert "from hc_runtime.contracts import advisory_response" in verify_route
-    assert "return advisory_response(" in verify_route
+    assert "payload = advisory_response(" in verify_route
 
 
 def test_verify_runtime_routes_preserve_advisory_contract_guarantees() -> None:

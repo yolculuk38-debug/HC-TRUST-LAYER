@@ -9,7 +9,6 @@ from .verification_routes import (
     get_federation_sync_preview,
     get_history,
     get_trust,
-    get_verify,
     get_witness,
 )
 
@@ -22,6 +21,5 @@ __all__ = [
     "get_federation_sync_preview",
     "get_history",
     "get_trust",
-    "get_verify",
     "get_witness",
 ]

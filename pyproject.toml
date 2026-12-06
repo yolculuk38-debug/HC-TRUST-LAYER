@@ -9,6 +9,9 @@ description = "HC Trust Layer utilities"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+  "blake3==1.0.11",
+  "cryptography==51.0.1",
+  "PyNaCl==1.6.2",
   "fastapi==0.165.0",
   "jsonschema==4.26.0",
   "pydantic==2.14.4",
@@ -29,7 +32,7 @@ where = ["src"]
 hc_trust = ["schemas/*.json"]
 
 [tool.setuptools.data-files]
-"share/hc-trust-layer/schema" = ["schema/record-v1.schema.json"]
+"share/hc-trust-layer/schema" = ["schema/record-v1.schema.json", "schema/manifest-v2.schema.json"]
 
 [project.optional-dependencies]
 test = [
