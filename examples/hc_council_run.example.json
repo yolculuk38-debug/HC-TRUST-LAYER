@@ -66,7 +66,7 @@
   "verification": {
     "advisory_only": true,
     "hash_algorithm": "sha256",
-    "output_sha256": "7e55afd22161c70f2445dfe9026d69292c12f9019ac9e49a71129de23e0dbf03",
+    "output_sha256": "ba2397de286b227db480047d8096a27d61fdcdc383b47545c9d3c122bb43905e",
     "truth_guarantee": false
   }
 }
