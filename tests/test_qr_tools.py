@@ -9,6 +9,7 @@ from scripts.generate_public_validator_demo_qr import DEMO_TARGET_URL
 def test_supported_qr_points_to_the_published_fixture(tmp_path):
     filename, url = generate_qr(DEMO_RECORD_ID, "local-hash", "private-source", tmp_path)
     assert Path(filename).is_file()
+    assert Path(filename).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert url == DEMO_TARGET_URL
 
 

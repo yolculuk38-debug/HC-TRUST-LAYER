@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import qrcode
+from qrcode.image.pure import PyPNGImage
 
 DEMO_RECORD_ID = "HC-DEMO-PV-FIXTURE-FOOD-0001"
 DEMO_URL = (
@@ -17,7 +18,7 @@ def generate_qr(record_id, content_hash, archive_ref, output_dir="qr"):
         raise ValueError("No published QR target for this record. Verify its local package instead.")
     output = Path(output_dir) / f"{DEMO_RECORD_ID}.png"
     output.parent.mkdir(exist_ok=True)
-    qrcode.make(DEMO_URL).save(output)
+    qrcode.make(DEMO_URL, image_factory=PyPNGImage).save(output)
     return str(output), DEMO_URL
 
 
