@@ -38,7 +38,7 @@
   ],
   "operator": "human_supervised",
   "public_safe": true,
-  "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+  "repository": "hctrustlayer/HC-TRUST-LAYER",
   "schema_version": "0.1",
   "session": {
     "meeting_link": "https://meet.google.com/eba-vwjy-jti",

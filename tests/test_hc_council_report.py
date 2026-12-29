@@ -14,7 +14,7 @@ EXAMPLE_PATH = ROOT / "examples" / "hc_council_run.example.json"
 
 
 FIXTURE = {
-    "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+    "repository": "hctrustlayer/HC-TRUST-LAYER",
     "command": "/hc council review repo",
     "repo_ref": "main",
     "pr_number": None,
@@ -148,5 +148,5 @@ def test_cli_outputs_schema_valid_json(tmp_path, capsys):
     payload = json.loads(captured.out)
     assert exit_code == 0
     validate_against_schema(payload)
-    assert payload["repository"] == "yolculuk38-debug/HC-TRUST-LAYER"
+    assert payload["repository"] == "hctrustlayer/HC-TRUST-LAYER"
     assert verify_output_hash(payload) is True

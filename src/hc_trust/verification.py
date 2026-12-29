@@ -26,7 +26,7 @@ from .hashing import (
 
 RECORD_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 RECORD_SCHEMA_ID = (
-    "https://raw.githubusercontent.com/yolculuk38-debug/HC-TRUST-LAYER/"
+    "https://raw.githubusercontent.com/hctrustlayer/HC-TRUST-LAYER/"
     "main/schema/record-v1.schema.json"
 )
 RECORD_SCHEMA_VERSION = "hc-record-v1"

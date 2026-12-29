@@ -107,7 +107,7 @@ def test_example_fixture_parses_to_expected_pr_target():
     assert payload["target_number"] == 1199
     assert payload["evidence_refs"] == [
         "docs/project-control/hc-council-command-surface.md",
-        "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pull/1199",
+        "https://github.com/hctrustlayer/HC-TRUST-LAYER/pull/1199",
     ]
 
 

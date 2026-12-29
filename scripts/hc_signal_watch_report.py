@@ -186,7 +186,7 @@ def _policy_status(repo_root: Path) -> dict[str, Any]:
     return {
         "path": WATCH_POLICY_PATH.as_posix(),
         "present": path.exists(),
-        "requires_repo_wide_pr_search": _has_text(path, "repo:yolculuk38-debug/HC-TRUST-LAYER is:pr is:open"),
+        "requires_repo_wide_pr_search": _has_text(path, "repo:hctrustlayer/HC-TRUST-LAYER is:pr is:open"),
         "requires_annotation_review": _has_text(path, "check annotations and warnings"),
         "requires_community_signal_review": _has_text(path, "repository visibility signals"),
     }
@@ -312,7 +312,7 @@ def build_report(
         "policy": _policy_status(repo_root),
         "dependabot": _dependabot_status(repo_root),
         "mandatory_live_checks": [
-            "repo-wide open PR search: repo:yolculuk38-debug/HC-TRUST-LAYER is:pr is:open",
+            "repo-wide open PR search: repo:hctrustlayer/HC-TRUST-LAYER is:pr is:open",
             "Dependabot PR review",
             "comments, review threads, reviews, check annotations, neutral checks, and advisory artifacts",
             "GitHub Changelog review for Actions, Application Security, Supply Chain Security, Platform Governance, Copilot, and Collaboration Tools",

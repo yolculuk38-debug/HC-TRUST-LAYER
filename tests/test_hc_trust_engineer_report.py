@@ -6,7 +6,7 @@ from scripts.hc_trust_engineer_report import build_report, main
 def test_report_is_public_safe_and_advisory_for_clean_fixture():
     report = build_report(
         {
-            "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+            "repository": "hctrustlayer/HC-TRUST-LAYER",
             "event_type": "pull_request",
             "target_number": 871,
             "base_sha": "base",
@@ -84,7 +84,7 @@ def test_cli_outputs_deterministic_json(tmp_path, capsys):
     fixture.write_text(
         json.dumps(
             {
-                "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+                "repository": "hctrustlayer/HC-TRUST-LAYER",
                 "event_type": "pull_request",
                 "target_number": 10,
                 "open_prs": [10],

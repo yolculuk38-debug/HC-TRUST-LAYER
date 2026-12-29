@@ -59,7 +59,7 @@ Reconciliation note:
 
 - Old target: `records/verified/HC-TEST-2026-0001.md`
 - Archived record path: `records/archived/HC-TEST-2026-0001.md`
-- Reviewable access aid URL: `https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/records/archived/HC-TEST-2026-0001.md`
+- Reviewable access aid URL: `https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/records/archived/HC-TEST-2026-0001.md`
 - Reason: post-migration QR/path reconciliation
 
 The old verified-path target is legacy/stale and should not be presented as active QR evidence.

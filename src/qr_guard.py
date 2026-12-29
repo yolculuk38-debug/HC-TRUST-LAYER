@@ -4,8 +4,8 @@ from __future__ import annotations
 
 TRUSTED_PREFIXES = {
     "hc://",
-    "https://github.com/yolculuk38-debug/hc-trust-layer/",
-    "https://yolculuk38-debug.github.io/hc-trust-layer/",
+    "https://github.com/hctrustlayer/hc-trust-layer/",
+    "https://hctrustlayer.github.io/hc-trust-layer/",
 }
 
 

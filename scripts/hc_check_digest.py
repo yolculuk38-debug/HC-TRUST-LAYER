@@ -90,7 +90,7 @@ PUBLIC_SURFACE_REQUIRED_ACTIONS = {
     "browser-side preview link": "self-service-verify.html",
     "Start here link": "START_HERE.md",
     "README link": "readme",
-    "official repository link": "git" + "hub.com/yolculuk38-debug/HC-TRUST-LAYER",
+    "official repository link": "git" + "hub.com/hctrustlayer/HC-TRUST-LAYER",
     "project status link": "project-control/project-state.md",
     "Issues / contribute link": "issues",
 }

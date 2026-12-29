@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/yolculuk38-debug/HC-TRUST-LAYER/main/schema/record-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/hctrustlayer/HC-TRUST-LAYER/main/schema/record-v1.schema.json",
   "title": "HC:// Canonical Record v1",
   "description": "Structural contract for versioned HC:// canonical JSON records. Conformance is advisory evidence and does not establish truth, identity, signature validity, or governance approval.",
   "type": "object",

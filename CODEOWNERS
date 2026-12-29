@@ -1,22 +1,22 @@
 # HC-TRUST-LAYER CODEOWNERS baseline
 # Default owner is the repository owner.
-* @yolculuk38-debug
+* @hctrustlayer
 
 # Protected protocol/runtime/security boundaries.
-schema/** @yolculuk38-debug
-validators/** @yolculuk38-debug
-signatures/** @yolculuk38-debug
-policy/** @yolculuk38-debug
-federation/** @yolculuk38-debug
-records/** @yolculuk38-debug
-.github/workflows/** @yolculuk38-debug
-src/hc_runtime/** @yolculuk38-debug
-CODEOWNERS @yolculuk38-debug
-protocol-graph.json @yolculuk38-debug
-verification-map.json @yolculuk38-debug
-trust-kernel-index.json @yolculuk38-debug
+schema/** @hctrustlayer
+validators/** @hctrustlayer
+signatures/** @hctrustlayer
+policy/** @hctrustlayer
+federation/** @hctrustlayer
+records/** @hctrustlayer
+.github/workflows/** @hctrustlayer
+src/hc_runtime/** @hctrustlayer
+CODEOWNERS @hctrustlayer
+protocol-graph.json @hctrustlayer
+verification-map.json @hctrustlayer
+trust-kernel-index.json @hctrustlayer
 
 # Governance and automation policy documentation.
-docs/governance/** @yolculuk38-debug
-docs/supervised_automation_policy.md @yolculuk38-debug
-docs/automation.md @yolculuk38-debug
+docs/governance/** @hctrustlayer
+docs/supervised_automation_policy.md @hctrustlayer
+docs/automation.md @hctrustlayer

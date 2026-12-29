@@ -17,11 +17,11 @@ For the next trust-boundary specification, see [QR Payload Verification Boundary
 
 ## Scan the Current Demo
 
-[![Scan the Public Validator food-provenance demo](public-validator-demo-qr.svg)](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
+[![Scan the Public Validator food-provenance demo](public-validator-demo-qr.svg)](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
 
 Scan the SVG above with a phone camera, or open the exact fallback link:
 
-<https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading>
+<https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading>
 
 The target uses the official GitHub Pages host, selects only the bundled `HC-DEMO-PV-FIXTURE-FOOD-0001` fixture, and uses `#result-heading` to move a mobile browser directly to the result card. It does not perform canonical record lookup, backend or network verification, QR authenticity verification, signed payload verification, or truth verification.
 

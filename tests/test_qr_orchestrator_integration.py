@@ -3,7 +3,7 @@ import types
 from qr_hardening import sha256_text
 from qr_orchestrator_integration import verify_qr_with_orchestrator
 
-SAFE_URL = "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/docs/index.md"
+SAFE_URL = "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/docs/index.md"
 
 
 def build_payload(content="HC:// TRUST", signed=True):

@@ -15,7 +15,7 @@ from hc_trust.hashing import (
     calculate_qr_payload_hash,
 )
 
-TRUSTED_QR_DOMAINS = {"github.com", "yolculuk38-debug.github.io"}
+TRUSTED_QR_DOMAINS = {"github.com", "hctrustlayer.github.io"}
 TRUSTED_REPOSITORY_PATH = "HC-TRUST-LAYER"
 TRUSTED_PATH_HINTS = ("records", "verify", "docs")
 CURRENT_QR_VERSION = "v1"
