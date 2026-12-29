@@ -19,7 +19,7 @@ Users should verify:
 
 Official records should point to the HC-TRUST-LAYER canonical repository:
 
-github.com/yolculuk38-debug/HC-TRUST-LAYER
+github.com/hctrustlayer/HC-TRUST-LAYER
 
 ## Anti-Spoofing Logic
 

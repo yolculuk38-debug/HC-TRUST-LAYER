@@ -46,7 +46,7 @@ A fixture may include:
 
 ```json
 {
-  "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+  "repository": "hctrustlayer/HC-TRUST-LAYER",
   "event_type": "pull_request",
   "target_number": 1000,
   "base_sha": "...",

@@ -45,7 +45,7 @@ The offline package CLI is the current local verification workflow. The Public V
 ## Quick Navigation
 
 - [Scan the Public Validator Demo QR](docs/demo/public-validator-demo-qr-entry.md)
-- [Open the live Public Validator result card](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
+- [Open the live Public Validator result card](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
 - [Try the Public Validator Demo](#try-the-public-validator-demo)
 - [Local Public Validator lookup quickstart](docs/demo/public-validator-local-lookup-quickstart.md)
 - [Combined local QR/Public Validator CLI](docs/security/qr-combined-local-public-validator.md#cli-entry-point)
@@ -53,7 +53,7 @@ The offline package CLI is the current local verification workflow. The Public V
 - [MVP Snapshot](#mvp-snapshot)
 - [Start Here navigation guide](docs/START_HERE.md)
 - [Current project state](docs/project-control/project-state.md)
-- [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
+- [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls)
 - [Contributor Start Here](docs/contributor-start-here.md)
 - [Community Governance Summary](docs/community-governance.md)
 - [Issue Workflow Guide](docs/issue-workflow.md)
@@ -114,9 +114,9 @@ A package status applies only to the checks performed on those local files durin
 Use the HC:// Public Validator demo entry points to inspect a public-safe, advisory-only validation flow without claiming production readiness, certification, legal authority, autonomous finality, or truth finality. Demo outputs preserve `public_safe: true` and `truth_guarantee: false` posture and require human-supervised review.
 
 - Scan or open the current QR access aid: [`Public Validator Demo QR entry`](docs/demo/public-validator-demo-qr-entry.md)
-- Open the exact live QR fallback target: [`HC-DEMO-PV-FIXTURE-FOOD-0001` result card](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
+- Open the exact live QR fallback target: [`HC-DEMO-PV-FIXTURE-FOOD-0001` result card](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
 - Inspect the static viewer source: [`docs/demo/public-validator-static-viewer.html`](docs/demo/public-validator-static-viewer.html)
-- Open a live scenario result: [`banana`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=banana#result-heading), [`building`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=building#result-heading), [`news`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=news#result-heading), or [`qr-spoof`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=qr-spoof#result-heading). These are demo-only navigation links and do not prove QR authenticity or signed payload verification.
+- Open a live scenario result: [`banana`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=banana#result-heading), [`building`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=building#result-heading), [`news`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=news#result-heading), or [`qr-spoof`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=qr-spoof#result-heading). These are demo-only navigation links and do not prove QR authenticity or signed payload verification.
 - Try the viewer Record ID fixture input with supported demo IDs such as `HC-DEMO-PV-FIXTURE-FOOD-0001`; it only maps bundled fixture IDs to bundled scenarios and does not perform canonical record lookup, backend/API calls, production verification, truth verification, QR authenticity checks, or signed payload verification.
 - Unsupported, empty, duplicate, or conflicting `record_id` and `scenario` inputs fail closed: the viewer shows an explicit warning and does not substitute or render another bundled fixture.
 - Run the local demo runner: [`scripts/run_public_validator_demo.py`](scripts/run_public_validator_demo.py)

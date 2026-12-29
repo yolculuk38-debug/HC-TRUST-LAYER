@@ -25,11 +25,11 @@ def assert_public_safe_markers(payload):
 def fixture(body="/hc council review pr 1201", author_association="OWNER"):
     return {
         "event_name": "issue_comment",
-        "repository": {"full_name": "yolculuk38-debug/HC-TRUST-LAYER"},
+        "repository": {"full_name": "hctrustlayer/HC-TRUST-LAYER"},
         "issue": {
             "number": 1201,
             "pull_request": {
-                "url": "https://api.github.com/repos/yolculuk38-debug/HC-TRUST-LAYER/pulls/1201"
+                "url": "https://api.github.com/repos/hctrustlayer/HC-TRUST-LAYER/pulls/1201"
             },
         },
         "comment": {
@@ -48,7 +48,7 @@ def test_bridge_accepts_owner_issue_comment_command_as_report_only():
 
     assert_public_safe_markers(payload)
     assert payload["event_source"] == "github_issue_comment_fixture"
-    assert payload["repository"] == "yolculuk38-debug/HC-TRUST-LAYER"
+    assert payload["repository"] == "hctrustlayer/HC-TRUST-LAYER"
     assert payload["issue_number"] == 1201
     assert payload["comment_author_association"] == "OWNER"
     assert payload["accepted"] is True

@@ -2,7 +2,7 @@ import json
 
 from qr_hardening import QRStatus, sha256_text, verify_qr_payload
 
-SAFE_URL = "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/docs/index.md"
+SAFE_URL = "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/docs/index.md"
 
 
 def build_payload(content="HC:// TRUST", signed=True):
@@ -69,8 +69,8 @@ def test_valid_json_payload_input():
 
 def test_legacy_archive_repo_path_on_allowed_domain_is_not_safe():
     for url in [
-        "https://github.com/yolculuk38-debug/legacy-archive-repo",
-        "https://github.com/yolculuk38-debug/legacy-archive-repo/blob/main/records/HC-QR-2026-0001.json",
+        "https://github.com/hctrustlayer/legacy-archive-repo",
+        "https://github.com/hctrustlayer/legacy-archive-repo/blob/main/records/HC-QR-2026-0001.json",
     ]:
         payload = build_payload()
         payload["verification_url"] = url
@@ -84,7 +84,7 @@ def test_legacy_archive_repo_path_on_allowed_domain_is_not_safe():
 def test_github_hc_trust_layer_records_path_passes_url_check_without_trust():
     payload = build_payload()
     payload["verification_url"] = (
-        "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/records/HC-QR-2026-0001.json"
+        "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/records/HC-QR-2026-0001.json"
     )
 
     result = verify_qr_payload(payload)
@@ -96,7 +96,7 @@ def test_github_hc_trust_layer_records_path_passes_url_check_without_trust():
 def test_github_and_pages_repository_backed_urls_do_not_grant_trust():
     for url in [
         SAFE_URL,
-        "https://yolculuk38-debug.github.io/HC-TRUST-LAYER/verify/HC-QR-2026-0001",
+        "https://hctrustlayer.github.io/HC-TRUST-LAYER/verify/HC-QR-2026-0001",
     ]:
         payload = build_payload()
         payload["verification_url"] = url

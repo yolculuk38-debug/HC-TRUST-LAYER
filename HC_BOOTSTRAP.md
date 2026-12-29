@@ -12,7 +12,7 @@ Before proposing, assigning, or performing work, complete this read order. Keep 
 2. Read `docs/project-control/project-state.md` for the current phase, known status, and active focus areas.
 3. Read `docs/project-control/agent-operating-model.md` for roles, authority levels, scope limits, and validation boundaries.
 4. Read `docs/project-control/task-ledger.md` for completed work, closed work, task barcodes, evidence notes, and do-not-repeat rules.
-5. Check [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
+5. Check [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls) for current work.
 
 Repository state is the source of truth. Do not rely on chat memory alone. Do not override repository evidence with assumptions from prior conversations, external memory, or tool suggestions.
 
@@ -22,7 +22,7 @@ Repository state is the source of truth. Do not rely on chat memory alone. Do no
 For a fast HC:// handoff use this path before proposing work. It is advisory only, preserves `public_safe: true`, `truth_guarantee: false`, and human final authority language, and does not grant bot authority.
 
 1. Read [`docs/project-control/project-state.md`](docs/project-control/project-state.md) for current project state.
-2. Check [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
+2. Check [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls) for current work.
 3. Read [`docs/project-control/task-ledger.md`](docs/project-control/task-ledger.md) for completed work and do-not-repeat boundaries.
 5. Use [`docs/project-control/operator-entry-map.md`](docs/project-control/operator-entry-map.md) for navigation and protected-area reminders.
 

@@ -6,7 +6,7 @@ import qrcode
 
 DEMO_RECORD_ID = "HC-DEMO-PV-FIXTURE-FOOD-0001"
 DEMO_URL = (
-    "https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html"
+    "https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html"
     f"?record_id={DEMO_RECORD_ID}#result-heading"
 )
 

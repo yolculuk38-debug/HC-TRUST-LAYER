@@ -107,7 +107,7 @@ A council run should be exportable as a stable JSON object before any future aut
     "schema_version": "0.1",
     "mode": "report_only",
     "operator": "human_supervised",
-    "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+    "repository": "hctrustlayer/HC-TRUST-LAYER",
     "session": {
       "source": "calendar_or_command",
       "meeting_link": null,

@@ -9,7 +9,7 @@
 Use this short path when taking over an HC:// operating-layer shift. It is advisory only, keeps `public_safe: true` and `truth_guarantee: false` boundaries intact, and does not replace human final authority.
 
 1. Confirm current state in [`docs/project-control/project-state.md`](project-control/project-state.md).
-2. Check [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) for current work.
+2. Check [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls) for current work.
 3. Check completed and do-not-repeat work in [`docs/project-control/task-ledger.md`](project-control/task-ledger.md).
 5. Use [`docs/project-control/operator-entry-map.md`](project-control/operator-entry-map.md) as the navigation map.
 
@@ -23,7 +23,7 @@ Do not repeat #811, #813, #814, #815, or assistant-console rotation work unless 
 
 - **Project:** `HC-TRUST-LAYER`
 - **Protocol:** `HC://`
-- **Repository:** `yolculuk38-debug/HC-TRUST-LAYER`
+- **Repository:** `hctrustlayer/HC-TRUST-LAYER`
 - **Status:** v0.1.0 (MVP / Early Stage)
 
 ### Repository Language Policy
@@ -34,7 +34,7 @@ Do not claim endorsement, legal identity verification, forensic certainty, produ
 
 ### Repository Relationship
 
-- **Current Repository:** `yolculuk38-debug/HC-TRUST-LAYER` (canonical active implementation)
+- **Current Repository:** `hctrustlayer/HC-TRUST-LAYER` (canonical active implementation)
 - **New Contributors:** All work should target `HC-TRUST-LAYER` and HC:// terminology.
 - **Evidence Preservation:** Migration history is documented in governance notes for audit trail purposes
 
@@ -47,9 +47,9 @@ Do not claim endorsement, legal identity verification, forensic certainty, produ
 Use these HC:// Public Validator demo entry points for a fast, public-safe, advisory-only walkthrough. The demo preserves `public_safe: true` and `truth_guarantee: false`, requires human-supervised review, and does not claim production readiness, certification, legal authority, or autonomous finality.
 
 - Scan or open the current QR access aid: [`Public Validator Demo QR entry`](demo/public-validator-demo-qr-entry.md)
-- Open the exact live QR fallback target: [`HC-DEMO-PV-FIXTURE-FOOD-0001` result card](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
+- Open the exact live QR fallback target: [`HC-DEMO-PV-FIXTURE-FOOD-0001` result card](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?record_id=HC-DEMO-PV-FIXTURE-FOOD-0001#result-heading)
 - Inspect the static viewer source: [`docs/demo/public-validator-static-viewer.html`](demo/public-validator-static-viewer.html)
-- Open a live scenario result: [`banana`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=banana#result-heading), [`building`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=building#result-heading), [`news`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=news#result-heading), or [`qr-spoof`](https://yolculuk38-debug.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=qr-spoof#result-heading). These are demo-only navigation links and do not prove QR authenticity or signed payload verification.
+- Open a live scenario result: [`banana`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=banana#result-heading), [`building`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=building#result-heading), [`news`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=news#result-heading), or [`qr-spoof`](https://hctrustlayer.github.io/HC-TRUST-LAYER/demo/public-validator-static-viewer.html?scenario=qr-spoof#result-heading). These are demo-only navigation links and do not prove QR authenticity or signed payload verification.
 - Try the viewer Record ID fixture input with supported demo IDs such as `HC-DEMO-PV-FIXTURE-FOOD-0001`; it only maps bundled fixture IDs to bundled scenarios and does not perform canonical record lookup, backend/API calls, production verification, truth verification, QR authenticity checks, or signed payload verification.
 - Unsupported, empty, duplicate, or conflicting `record_id` and `scenario` inputs fail closed: the viewer shows an explicit warning and does not substitute or render another bundled fixture.
 - Run the local demo runner from the repository root: [`scripts/run_public_validator_demo.py`](../scripts/run_public_validator_demo.py)
@@ -84,7 +84,7 @@ Use these HC:// Public Validator demo entry points for a fast, public-safe, advi
 8. **Namespace/refactor readiness:** See [`docs/refactor/namespace-implementation-readiness-plan.md`](refactor/namespace-implementation-readiness-plan.md) before proposing source moves.
 
 **Key roles:**
-- Merge approval: repository owner (`@yolculuk38-debug`)
+- Merge approval: repository owner (`@hctrustlayer`)
 - Review escalation: defined in `GOVERNANCE.md`
 - Validator decisions: documented in audit trail
 
@@ -96,7 +96,7 @@ Use these HC:// Public Validator demo entry points for a fast, public-safe, advi
 4. **Then read:** [`docs/project-control/agent-operating-model.md`](project-control/agent-operating-model.md) — roles, authority levels, scope limits
 5. **Then read:** [`docs/project-control/task-ledger.md`](project-control/task-ledger.md) — completed work, closed work, do-not-repeat rules
 6. **Then read:** [`docs/project-control/project-state.md`](project-control/project-state.md) — current phase and repository-state handoff
-7. **Reference:** [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls) — current work
+7. **Reference:** [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls) — current work
 8. **Stop and report if:** you encounter protected paths, trust-kernel-adjacent work, or repository evidence gaps
 
 **Mode:** Report-only investigations before any editing. Preserve advisory-only semantics. No autonomous governance finality.
@@ -429,7 +429,7 @@ Repository-facing content should use professional English, current HC:// and HC-
 
 ### Q: Who decides whether my PR merges?
 
-**A:** The repository owner (`@yolculuk38-debug`). Review requirements are:
+**A:** The repository owner (`@hctrustlayer`). Review requirements are:
 - Docs-only: Human review and human merge required after checks pass
 - Code/schemas/workflows: Manual review required
 - Trust-kernel-adjacent: Explicit justification + human-supervised validation

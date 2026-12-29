@@ -317,8 +317,8 @@ async def test_hash_case_differences_do_not_escalate_trust_or_change_determinist
 @pytest.mark.parametrize(
     "verification_url",
     [
-        "https://github.com/yolculuk38-debug/legacy-archive-repo",
-        "https://github.com/yolculuk38-debug/legacy-archive-repo/blob/main/records/legacy-archive-repo-path.json",
+        "https://github.com/hctrustlayer/legacy-archive-repo",
+        "https://github.com/hctrustlayer/legacy-archive-repo/blob/main/records/legacy-archive-repo-path.json",
     ],
 )
 async def test_legacy_archive_repo_path_on_allowed_domain_is_high_risk(
@@ -350,7 +350,7 @@ async def test_github_hc_trust_layer_records_path_remains_low_risk(client: httpx
         _encoded_qr(
             record_id,
             verification_url=(
-                "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/records/"
+                "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/records/"
                 f"{record_id}.json"
             ),
         ),

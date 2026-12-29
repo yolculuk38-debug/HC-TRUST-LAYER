@@ -31,7 +31,7 @@ A suggested assignee, reviewer, label, or route only means that a human or role 
 At the current solo-maintainer stage, the default human maintainer is:
 
 ```text
-@yolculuk38-debug
+@hctrustlayer
 ```
 
 Until additional maintainers are explicitly added, automated routing must treat this user as the default human review target.
@@ -164,7 +164,7 @@ Allowed bot output examples:
 
 ```text
 suggested_route: governance reviewer
-suggested_assignee: @yolculuk38-debug
+suggested_assignee: @hctrustlayer
 reason: governance policy file touched
 human_review_required: true
 ```

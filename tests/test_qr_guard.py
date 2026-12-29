@@ -8,8 +8,8 @@ def test_hc_scheme_payloads_remain_trusted():
 
 def test_repository_backed_payloads_remain_trusted():
     for payload in [
-        "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/docs/index.md",
-        "https://yolculuk38-debug.github.io/HC-TRUST-LAYER/verify/HC-QR-2026-0001",
+        "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/docs/index.md",
+        "https://hctrustlayer.github.io/HC-TRUST-LAYER/verify/HC-QR-2026-0001",
     ]:
         record = build_qr_record(payload=payload)
 

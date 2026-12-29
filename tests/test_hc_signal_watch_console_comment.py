@@ -20,7 +20,7 @@ def _module():
 def _context(module):
     return module.GitHubContext(
         token="token-for-test",
-        repository="yolculuk38-debug/HC-TRUST-LAYER",
+        repository="hctrustlayer/HC-TRUST-LAYER",
         run_id="12345",
         server_url="https://github.com",
         issue_number="1082",
@@ -80,7 +80,7 @@ class FakeClient:
             page = "2" if "page=2" in path else "1"
             comments, next_path = self.comment_pages[page]
             if next_path:
-                self.last_link_header = f'<https://api.github.com/repos/yolculuk38-debug/HC-TRUST-LAYER{next_path}>; rel="next"'
+                self.last_link_header = f'<https://api.github.com/repos/hctrustlayer/HC-TRUST-LAYER{next_path}>; rel="next"'
             else:
                 self.last_link_header = ""
             return comments
@@ -224,7 +224,7 @@ def test_report_path_env_and_cli_dry_run_do_not_require_network(tmp_path, monkey
     module = _module()
     report_path = tmp_path / "report.json"
     report_path.write_text(json.dumps(_report("P1")), encoding="utf-8")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "yolculuk38-debug/HC-TRUST-LAYER")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "hctrustlayer/HC-TRUST-LAYER")
     monkeypatch.setenv("GITHUB_RUN_ID", "12345")
     monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
     monkeypatch.setenv("HC_SIGNAL_WATCH_CONSOLE_ISSUE", "1082")
@@ -234,7 +234,7 @@ def test_report_path_env_and_cli_dry_run_do_not_require_network(tmp_path, monkey
 
 def test_non_1082_configuration_stays_quiet():
     module = _module()
-    ctx = module.GitHubContext("token", "yolculuk38-debug/HC-TRUST-LAYER", "123", "https://github.com", "1083")
+    ctx = module.GitHubContext("token", "hctrustlayer/HC-TRUST-LAYER", "123", "https://github.com", "1083")
     client = FakeClient()
     result = module.update_console_comment(_report("P1"), ctx, client)
     assert result == "quiet: configured issue is not #1082"

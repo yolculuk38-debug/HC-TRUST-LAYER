@@ -185,8 +185,8 @@ def test_public_surface_uses_explicit_repo_root(tmp_path: Path) -> None:
         "This is active public navigation for HC-TRUST-LAYER.\n"
         "[demo](demo/mini-public-validator-demo.md) [preview](self-service-verify.html) "
         "[start](START_HERE.md) [readme](../README.md) "
-        "[repo](https://github.com/yolculuk38-debug/HC-TRUST-LAYER) "
-        "[status](project-control/project-state.md) [issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues)\n",
+        "[repo](https://github.com/hctrustlayer/HC-TRUST-LAYER) "
+        "[status](project-control/project-state.md) [issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues)\n",
         encoding="utf-8",
     )
 
@@ -221,8 +221,8 @@ def test_public_surface_risky_claims_include_new_phrases(tmp_path: Path) -> None
         "This is active public navigation for HC-TRUST-LAYER.\n"
         "[demo](demo/mini-public-validator-demo.md) [preview](self-service-verify.html) "
         "[start](START_HERE.md) [readme](../README.md) "
-        "[repo](https://github.com/yolculuk38-debug/HC-TRUST-LAYER) "
-        "[status](project-control/project-state.md) [issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues)\n"
+        "[repo](https://github.com/hctrustlayer/HC-TRUST-LAYER) "
+        "[status](project-control/project-state.md) [issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues)\n"
         "Identity finality is available here. Guaranteed correctness is available here.\n",
         encoding="utf-8",
     )

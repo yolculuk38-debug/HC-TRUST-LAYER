@@ -168,7 +168,7 @@
   <div class="hc-cta-row">
     <a class="hc-btn hc-btn-primary" href="/HC-TRUST-LAYER/self-service-verify.html">Try Browser-Side Preview</a>
     <a class="hc-btn" href="/HC-TRUST-LAYER/demo/mini-public-validator-demo.html">Open Public Validator Demo</a>
-    <a class="hc-btn" href="https://github.com/yolculuk38-debug/HC-TRUST-LAYER">View on GitHub</a>
+    <a class="hc-btn" href="https://github.com/hctrustlayer/HC-TRUST-LAYER">View on GitHub</a>
   </div>
 </div>
 
@@ -250,8 +250,8 @@ Use this page to inspect the official repository, start with the guide, try publ
 - [Try the public-safe demo](demo/mini-public-validator-demo.md)
 - [Try browser-side preview](self-service-verify.html)
 - [Start here](START_HERE.md)
-- [Read README](https://github.com/yolculuk38-debug/HC-TRUST-LAYER#readme)
-- [Open official GitHub repository](https://github.com/yolculuk38-debug/HC-TRUST-LAYER)
+- [Read README](https://github.com/hctrustlayer/HC-TRUST-LAYER#readme)
+- [Open official GitHub repository](https://github.com/hctrustlayer/HC-TRUST-LAYER)
 - [Review project status](project-control/project-state.md)
 - [Core vs. experimental `src/` inventory](core-vs-experimental-inventory.md)
-- [Report issues / contribute](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues)
+- [Report issues / contribute](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues)

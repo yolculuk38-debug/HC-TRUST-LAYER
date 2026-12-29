@@ -3,17 +3,17 @@
 # It is not authorship, identity proof, merge authority, approval authority, or truth finality.
 # Real code-owner approval enforcement still requires GitHub branch protection or ruleset settings.
 
-* @yolculuk38-debug
+* @hctrustlayer
 
-.github/workflows/ @yolculuk38-debug
-docs/project-control/ @yolculuk38-debug
-docs/governance/ @yolculuk38-debug
-scripts/ @yolculuk38-debug
-src/ @yolculuk38-debug
-tests/ @yolculuk38-debug
-records/ @yolculuk38-debug
-schema/ @yolculuk38-debug
-validators/ @yolculuk38-debug
-policy/ @yolculuk38-debug
-signatures/ @yolculuk38-debug
-federation/ @yolculuk38-debug
+.github/workflows/ @hctrustlayer
+docs/project-control/ @hctrustlayer
+docs/governance/ @hctrustlayer
+scripts/ @hctrustlayer
+src/ @hctrustlayer
+tests/ @hctrustlayer
+records/ @hctrustlayer
+schema/ @hctrustlayer
+validators/ @hctrustlayer
+policy/ @hctrustlayer
+signatures/ @hctrustlayer
+federation/ @hctrustlayer

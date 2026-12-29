@@ -9,7 +9,7 @@ import re
 import sys
 from urllib.request import Request, urlopen
 
-REPOSITORY = "yolculuk38-debug/HC-TRUST-LAYER"
+REPOSITORY = "hctrustlayer/HC-TRUST-LAYER"
 REPO_API = f"/repos/{REPOSITORY}"
 DEPENDENCIES = frozenset({"anyio", "fastapi", "httpx", "pydantic", "pytest"})
 FILES = frozenset({"pyproject.toml", "requirements.txt"})

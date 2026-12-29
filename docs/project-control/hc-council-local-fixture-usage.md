@@ -38,12 +38,12 @@ Do not use direct script execution for this example. The module form keeps the r
 {
   "event_name": "issue_comment",
   "repository": {
-    "full_name": "yolculuk38-debug/HC-TRUST-LAYER"
+    "full_name": "hctrustlayer/HC-TRUST-LAYER"
   },
   "issue": {
     "number": 1201,
     "pull_request": {
-      "url": "https://api.github.com/repos/yolculuk38-debug/HC-TRUST-LAYER/pulls/1201"
+      "url": "https://api.github.com/repos/hctrustlayer/HC-TRUST-LAYER/pulls/1201"
     }
   },
   "comment": {

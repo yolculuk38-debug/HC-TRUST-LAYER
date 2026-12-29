@@ -32,7 +32,7 @@ merge_authority=false
 
 | Field | Value |
 | --- | --- |
-| repository | `yolculuk38-debug/HC-TRUST-LAYER` |
+| repository | `hctrustlayer/HC-TRUST-LAYER` |
 | issue title | `HC Signal Watch Console` |
 | issue number | `#1082` |
 | purpose | fixed same-repo public-safe Signal Watch operator console |

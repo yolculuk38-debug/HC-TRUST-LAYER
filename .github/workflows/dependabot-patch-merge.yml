@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   dry-run:
-    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+    if: github.repository == 'hctrustlayer/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -36,7 +36,7 @@ jobs:
         run: python3 scripts/merge_dependabot_patch.py
 
   review-and-merge:
-    if: github.repository == 'yolculuk38-debug/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
+    if: github.repository == 'hctrustlayer/HC-TRUST-LAYER' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

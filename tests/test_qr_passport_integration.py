@@ -1,7 +1,7 @@
 from qr_hardening import sha256_text
 from qr_passport_integration import verify_qr_trust_passport
 
-SAFE_URL = "https://github.com/yolculuk38-debug/HC-TRUST-LAYER/blob/main/docs/index.md"
+SAFE_URL = "https://github.com/hctrustlayer/HC-TRUST-LAYER/blob/main/docs/index.md"
 
 
 def test_declared_verification_does_not_promote_qr_passport():

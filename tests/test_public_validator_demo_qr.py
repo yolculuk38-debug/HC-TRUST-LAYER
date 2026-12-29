@@ -49,7 +49,7 @@ def test_qr_target_is_the_official_record_id_result_route() -> None:
     parsed = urlsplit(target)
 
     assert parsed.scheme == "https"
-    assert parsed.netloc == "yolculuk38-debug.github.io"
+    assert parsed.netloc == "hctrustlayer.github.io"
     assert parsed.path == (
         "/HC-TRUST-LAYER/demo/public-validator-static-viewer.html"
     )

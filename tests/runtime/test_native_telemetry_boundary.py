@@ -2,9 +2,9 @@
 
 import pytest
 from fastapi import FastAPI
-from fastapi.telemetry import _runtime
+from fastapi.telemetry import _asgi, _runtime
 from fastapi.testclient import TestClient
-from opentelemetry import _logs, metrics, trace
+from opentelemetry import logs as _logs, metrics, trace
 
 from hc_runtime.app import create_app
 
@@ -35,6 +35,7 @@ def test_native_telemetry_stays_disabled_with_environment_and_global_providers(
             calls[label].append(True)
             return provider
         monkeypatch.setattr(module, name, provider_probe)
+    monkeypatch.setattr(_asgi, "get_logger_provider", provider_probe)
 
     app = factory()
 
