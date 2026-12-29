@@ -104,7 +104,7 @@ Proposed fields:
   "advisory_only": true,
   "public_safe": true,
   "truth_guarantee": false,
-  "repository": "yolculuk38-debug/HC-TRUST-LAYER",
+  "repository": "hctrustlayer/HC-TRUST-LAYER",
   "event_type": "pull_request",
   "target_number": 0,
   "base_sha": "...",

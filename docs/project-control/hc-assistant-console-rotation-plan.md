@@ -206,7 +206,7 @@ Example:
 
 ```text
 suggested_route: governance reviewer
-suggested_assignee: @yolculuk38-debug
+suggested_assignee: @hctrustlayer
 human_review_required: true
 ```
 

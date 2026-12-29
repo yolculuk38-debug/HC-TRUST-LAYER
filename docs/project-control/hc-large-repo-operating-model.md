@@ -153,7 +153,7 @@ Use these boundaries when summarizing this model:
 
 This phase converts the model into bounded repository automation where a pull request can safely carry the change:
 
-- CODEOWNERS baseline through `.github/CODEOWNERS`, using `@yolculuk38-debug` as the default reviewer until real teams exist.
+- CODEOWNERS baseline through `.github/CODEOWNERS`, using `@hctrustlayer` as the default reviewer until real teams exist.
 - Ruleset readiness through `docs/governance/github-ruleset-readiness.md` and `scripts/check_ruleset_readiness.py`.
 - Artifact provenance for HC repository inventory artifacts through the existing inventory workflow using GitHub-native build provenance attestations when the platform supports `id-token: write` and `attestations: write`.
 - OpenSSF Scorecard advisory signals through a report-only workflow that uploads JSON evidence and does not upload SARIF in this baseline.

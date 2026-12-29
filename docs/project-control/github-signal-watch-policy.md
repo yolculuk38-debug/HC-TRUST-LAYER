@@ -44,7 +44,7 @@ Do not claim that the repository is clean by checking only user-authored pull re
 Before saying `open PR yok`, `repo temiz`, `checks temiz`, or `sürüm güncel`, an operator or agent must check:
 
 ```text
-repo:yolculuk38-debug/HC-TRUST-LAYER is:pr is:open
+repo:hctrustlayer/HC-TRUST-LAYER is:pr is:open
 ```
 
 The check must include bot-authored pull requests, especially Dependabot pull requests.

@@ -48,7 +48,7 @@ Canonical fixed issue title:
 HC Signal Watch Console
 ```
 
-`HC Signal Watch Console` is the only canonical same-repo fixed issue title. The current canonical fixed issue is `#1082` in `yolculuk38-debug/HC-TRUST-LAYER`; see [HC Signal Watch Console Issue Binding](github-signal-watch-console-issue-binding.md). `HC Operator Notification Queue` is a model/category name only, not an issue title. No migration or selection ambiguity is allowed.
+`HC Signal Watch Console` is the only canonical same-repo fixed issue title. The current canonical fixed issue is `#1082` in `hctrustlayer/HC-TRUST-LAYER`; see [HC Signal Watch Console Issue Binding](github-signal-watch-console-issue-binding.md). `HC Operator Notification Queue` is a model/category name only, not an issue title. No migration or selection ambiguity is allowed.
 
 The fixed issue has been created by a human as `#1082`. Automation must target only the human-created fixed issue titled `HC Signal Watch Console`. Automation must not create unlimited issues. The implemented same-repo layer updates one controlled latest-status comment with the hidden marker `<!-- hc-signal-watch-console:latest -->`.
 

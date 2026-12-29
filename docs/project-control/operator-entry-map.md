@@ -41,7 +41,7 @@ E. complete branch-list triage and candidate cleanup — #1210 recorded 76 verif
 
 
 1. Current project state: [`docs/project-control/project-state.md`](project-state.md)
-2. Current work: [GitHub issues](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/pulls)
+2. Current work: [GitHub issues](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues) and [pull requests](https://github.com/hctrustlayer/HC-TRUST-LAYER/pulls)
 3. Completed and do-not-repeat work: [`docs/project-control/task-ledger.md`](task-ledger.md)
 5. Navigation map and protected areas: [`docs/project-control/operator-entry-map.md`](operator-entry-map.md)
 6. Repository structure triage: [`docs/project-control/repository-structure-triage-2026-06-16.md`](repository-structure-triage-2026-06-16.md)
@@ -54,7 +54,7 @@ E. complete branch-list triage and candidate cleanup — #1210 recorded 76 verif
 13. Governance evidence review checklist: [`docs/project-control/governance-evidence-review-checklist.md`](governance-evidence-review-checklist.md)
 14. Governance evidence review handoff: [`docs/project-control/governance-evidence-review-handoff.md`](governance-evidence-review-handoff.md)
 15. Evidence artifact inspection guide: [`docs/project-control/evidence-artifact-inspection-guide.md`](evidence-artifact-inspection-guide.md)
-17. Signal Watch notification console: [#1082 HC Signal Watch Console](https://github.com/yolculuk38-debug/HC-TRUST-LAYER/issues/1082)
+17. Signal Watch notification console: [#1082 HC Signal Watch Console](https://github.com/hctrustlayer/HC-TRUST-LAYER/issues/1082)
 19. Complete remote branch snapshot and cleanup audit: [`docs/project-control/remote-branch-inventory-2026-07-22.md`](remote-branch-inventory-2026-07-22.md)
 
 Do not repeat #811, #813, #814, #826, #828, or assistant-console / command-surface / repository-assistant-baseline synchronization work unless new repository evidence appears. Treat #763 as closed historical evidence only.

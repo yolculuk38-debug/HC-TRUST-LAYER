@@ -185,7 +185,7 @@ The script and workflow are local/report-only and cannot replace live GitHub ins
 Before saying `repo temiz`, `checks temiz`, `açık PR yok`, or `sürüm güncel`, the operator must still check:
 
 ```text
-repo:yolculuk38-debug/HC-TRUST-LAYER is:pr is:open
+repo:hctrustlayer/HC-TRUST-LAYER is:pr is:open
 ```
 
 Also inspect:
